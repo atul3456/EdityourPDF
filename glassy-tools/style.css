@@ -50,6 +50,8 @@ body {
     position: absolute;
     filter: blur(80px);
     opacity: 0.6;
+    will-change: transform;
+    transform: translateZ(0);
     animation: float 10s infinite ease-in-out;
 }
 
