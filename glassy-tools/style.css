@@ -240,6 +240,14 @@ body[data-theme="midnight"] .background-mesh {
     gap: 10px;
 }
 
+.preset-chips-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    margin: 8px 0;
+}
+
 body {
     font-family: var(--font-body);
     color: var(--text-main);

@@ -278,6 +278,13 @@
                     <div id="img-compress-options" class="hidden glass-panel"
                         style="padding:20px;width:100%;max-width:420px;margin-top:15px;">
                         <h4>Target File Size</h4>
+                        <div class="preset-chips-row">
+                            <button type="button" class="chip-action-btn" data-img-comp-val="20" data-img-comp-unit="KB">20 KB</button>
+                            <button type="button" class="chip-action-btn" data-img-comp-val="50" data-img-comp-unit="KB">50 KB</button>
+                            <button type="button" class="chip-action-btn" data-img-comp-val="100" data-img-comp-unit="KB">100 KB</button>
+                            <button type="button" class="chip-action-btn" data-img-comp-val="200" data-img-comp-unit="KB">200 KB</button>
+                            <button type="button" class="chip-action-btn" data-img-comp-val="500" data-img-comp-unit="KB">500 KB</button>
+                        </div>
                         <div style="display:flex;gap:10px;margin:12px 0;">
                             <input type="number" id="img-compress-target-val" placeholder="e.g. 200" class="glass-input"
                                 style="flex:1;">
@@ -521,6 +528,13 @@
                     <div id="img-resize-options" class="hidden glass-panel"
                         style="padding:20px;width:100%;max-width:420px;margin-top:15px;">
                         <p id="img-resize-orig-info" style="color:#a5b4fc;font-size:0.85rem;margin-bottom:12px;"></p>
+                        <div class="preset-chips-row" style="margin-bottom:12px;">
+                            <button type="button" class="chip-action-btn" data-resize-w="413" data-resize-h="531">Passport (35×45mm)</button>
+                            <button type="button" class="chip-action-btn" data-resize-w="140" data-resize-h="60">Signature (140×60)</button>
+                            <button type="button" class="chip-action-btn" data-resize-w="213" data-resize-h="213">PAN Photo (213×213)</button>
+                            <button type="button" class="chip-action-btn" data-resize-w="1080" data-resize-h="1080">Insta Square</button>
+                            <button type="button" class="chip-action-btn" data-resize-w="1280" data-resize-h="720">HD 720p</button>
+                        </div>
                         <div style="display:flex;gap:15px;margin-bottom:15px;">
                             <label style="color:#fff;"><input type="radio" name="resize-mode" value="px" checked>
                                 Pixels</label>
@@ -812,6 +826,20 @@
             const q = e.target.value.trim().toLowerCase();
             document.querySelectorAll('#img-editor-dashboard .tool-card.large').forEach(card => {
                 card.style.display = (!q || card.innerText.toLowerCase().includes(q)) ? '' : 'none';
+            });
+        });
+        document.querySelectorAll('[data-img-comp-val]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.getElementById('img-compress-target-val').value = btn.dataset.imgCompVal;
+                document.getElementById('img-compress-target-unit').value = btn.dataset.imgCompUnit;
+            });
+        });
+        document.querySelectorAll('[data-resize-w]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const pxRadio = document.querySelector('input[name="resize-mode"][value="px"]');
+                if (pxRadio) pxRadio.checked = true;
+                document.getElementById('img-resize-w').value = btn.dataset.resizeW;
+                document.getElementById('img-resize-h').value = btn.dataset.resizeH;
             });
         });
         if ('serviceWorker' in navigator) {

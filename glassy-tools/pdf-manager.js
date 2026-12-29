@@ -87,9 +87,11 @@ function setupNavigation() {
     });
     document.getElementById('btn-download-final')?.addEventListener('click', () => {
         if (finalDownloadBlob) {
+            const renamed = document.getElementById('success-rename-input')?.value?.trim();
+            const finalName = renamed || finalDownloadBlob.name;
             const link = document.createElement('a');
             link.href = window.URL.createObjectURL(finalDownloadBlob.blob);
-            link.download = finalDownloadBlob.name;
+            link.download = finalName;
             link.click();
         }
     });
@@ -887,6 +889,8 @@ function hideProgress() { document.getElementById('progress-modal').classList.ad
 function showSuccess(b, n, extraInfo) {
     hideProgress(); finalDownloadBlob = { blob: b, name: n };
     document.getElementById('success-filename').innerText = n;
+    const renameInp = document.getElementById('success-rename-input');
+    if (renameInp) renameInp.value = n;
     const sizeInfo = document.getElementById('success-size-info');
     if (sizeInfo && extraInfo) { sizeInfo.innerHTML = extraInfo; sizeInfo.style.display = 'block'; }
     else if (sizeInfo) { sizeInfo.style.display = 'none'; }
@@ -1004,6 +1008,14 @@ document.addEventListener('DOMContentLoaded', () => {
             tab.classList.add('active');
             activeCat = tab.dataset.cat || 'all';
             filterTools();
+        });
+    });
+
+    // --- PDF Compress Quick Size Presets ---
+    document.querySelectorAll('[data-pdf-comp-val]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.getElementById('comp-target-val').value = btn.dataset.pdfCompVal;
+            document.getElementById('comp-target-unit').value = btn.dataset.pdfCompUnit;
         });
     });
 

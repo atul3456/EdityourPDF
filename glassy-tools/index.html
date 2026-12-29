@@ -600,8 +600,15 @@
                         </div>
                         <div id="comp-target-controls">
                             <p style="color:rgba(255,255,255,0.5);font-size:0.82rem;margin:4px 0 10px 0;">
-                                Enter your desired output size. Leave empty for smart auto-compression.
+                                Pick a quick limit or enter custom size. Leave empty for auto-compression.
                             </p>
+                            <div class="preset-chips-row">
+                                <button type="button" class="chip-action-btn" data-pdf-comp-val="100" data-pdf-comp-unit="KB">100 KB</button>
+                                <button type="button" class="chip-action-btn" data-pdf-comp-val="200" data-pdf-comp-unit="KB">200 KB</button>
+                                <button type="button" class="chip-action-btn" data-pdf-comp-val="500" data-pdf-comp-unit="KB">500 KB</button>
+                                <button type="button" class="chip-action-btn" data-pdf-comp-val="1" data-pdf-comp-unit="MB">1 MB</button>
+                                <button type="button" class="chip-action-btn" data-pdf-comp-val="2" data-pdf-comp-unit="MB">2 MB</button>
+                            </div>
                             <div style="display:flex;gap:10px;margin:10px 0;">
                                 <input type="number" id="comp-target-val" placeholder="e.g. 2" class="glass-input"
                                     style="width:70%;">
@@ -1341,6 +1348,7 @@
             <h3>Success!</h3>
             <p>Your file is ready.</p>
             <div id="success-filename" class="file-badge">document.pdf</div>
+            <input type="text" id="success-rename-input" class="glass-input" style="width:100%;max-width:320px;margin:10px auto 6px;display:block;text-align:center;" placeholder="Rename file before download...">
             <div id="success-size-info" class="compress-stats-container" style="display:none;"></div>
             <div class="modal-actions">
                 <button id="btn-download-final" class="glass-btn primary large-btn">
