@@ -1092,6 +1092,111 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         obs.observe(pdfMainContainer, { childList: true, subtree: true });
     }
+
+    // --- Theme Switcher (persisted in localStorage) ---
+    const savedTheme = localStorage.getItem('edityourpdf-theme') || 'ocean';
+    document.body.dataset.theme = savedTheme;
+    const themeBtns = document.querySelectorAll('#theme-switcher .theme-dot');
+    function updateThemeUI(t) {
+        themeBtns.forEach(b => b.classList.toggle('active', b.dataset.theme === t));
+    }
+    updateThemeUI(savedTheme);
+    themeBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const t = btn.dataset.theme || 'ocean';
+            document.body.dataset.theme = t;
+            localStorage.setItem('edityourpdf-theme', t);
+            updateThemeUI(t);
+        });
+    });
+
+    // --- Recently Used Tools (persisted in localStorage) ---
+    const RECENT_KEY = 'edityourpdf-recent-tools';
+    const recentBar = document.getElementById('recent-tools-bar');
+    function renderRecentTools() {
+        if (!recentBar) return;
+        let items = [];
+        try { items = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); } catch (e) {}
+        if (!items.length) { recentBar.classList.add('hidden'); return; }
+        recentBar.classList.remove('hidden');
+        recentBar.innerHTML = '<span>Recent:</span>' + items.map(it =>
+            `<button type="button" class="chip-action-btn" data-recent-card="${it.id}">${it.label}</button>`
+        ).join('');
+        recentBar.querySelectorAll('[data-recent-card]').forEach(btn => {
+            btn.addEventListener('click', () => document.getElementById(btn.dataset.recentCard)?.click());
+        });
+    }
+    toolCards.forEach(card => {
+        card.addEventListener('click', () => {
+            const label = card.querySelector('h2')?.innerText?.trim();
+            if (!label || !card.id) return;
+            let items = [];
+            try { items = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); } catch (e) {}
+            items = [{ id: card.id, label }, ...items.filter(x => x.id !== card.id)].slice(0, 4);
+            localStorage.setItem(RECENT_KEY, JSON.stringify(items));
+            renderRecentTools();
+        });
+    });
+    renderRecentTools();
+
+    // --- Keyboard Shortcuts Modal (?, /, Esc) ---
+    const shortcutsModal = document.getElementById('shortcuts-modal');
+    document.getElementById('btn-show-shortcuts')?.addEventListener('click', () => shortcutsModal?.classList.remove('hidden'));
+    document.getElementById('btn-close-shortcuts')?.addEventListener('click', () => shortcutsModal?.classList.add('hidden'));
+    document.addEventListener('keydown', (e) => {
+        const tag = document.activeElement?.tagName;
+        const typing = tag === 'INPUT' || tag === 'TEXTAREA' || document.activeElement?.isContentEditable;
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.modal-overlay').forEach(m => m.classList.add('hidden'));
+            return;
+        }
+        if (typing) return;
+        if (e.key === '?') {
+            e.preventDefault();
+            shortcutsModal?.classList.toggle('hidden');
+        } else if (e.key === '/') {
+            const dash = document.getElementById('home-dashboard');
+            if (dash && !dash.classList.contains('hidden')) {
+                e.preventDefault();
+                searchInput?.focus();
+            }
+        }
+    });
+
+    // --- Global Drag & Drop Quick-Open PDF Modal (on Home Dashboard) ---
+    let droppedPdfFile = null;
+    const dropModal = document.getElementById('global-drop-modal');
+    const dropName = document.getElementById('global-drop-filename');
+    document.getElementById('btn-close-global-drop')?.addEventListener('click', () => {
+        droppedPdfFile = null; dropModal?.classList.add('hidden');
+    });
+    document.addEventListener('dragover', (e) => {
+        const dash = document.getElementById('home-dashboard');
+        if (dash && !dash.classList.contains('hidden')) e.preventDefault();
+    });
+    document.addEventListener('drop', (e) => {
+        const dash = document.getElementById('home-dashboard');
+        if (!dash || dash.classList.contains('hidden')) return;
+        const f = e.dataTransfer?.files?.[0];
+        if (!f || f.type !== 'application/pdf') return;
+        e.preventDefault();
+        droppedPdfFile = f;
+        if (dropName) dropName.innerText = f.name;
+        dropModal?.classList.remove('hidden');
+    });
+    dropModal?.querySelectorAll('[data-drop-action]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            if (!droppedPdfFile) return;
+            const file = droppedPdfFile;
+            const action = btn.dataset.dropAction;
+            droppedPdfFile = null;
+            dropModal.classList.add('hidden');
+            if (action === 'editor') { showView('editor'); await handleFiles([file], false); }
+            else if (action === 'merge') { showView('merge'); await handleFiles([file], true); }
+            else if (action === 'compress') { showView('compress'); if (typeof handleCompressFile === 'function') handleCompressFile(file); }
+            else if (action === 'word') { showView('pdf-word'); convertPdfToDoc(file, 'word'); }
+        });
+    });
 });
 
 function animateCardsEntrance() {

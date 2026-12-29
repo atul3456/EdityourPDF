@@ -165,6 +165,81 @@
     background: rgba(255, 255, 255, 0.24);
 }
 
+/* --- Theme Switcher & Recent Tools --- */
+.toolbar-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.theme-pills {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    padding: 5px 10px;
+    border-radius: 999px;
+}
+
+.theme-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.theme-dot[data-theme="ocean"] { background: linear-gradient(135deg, #1cb5e0, #000046); }
+.theme-dot[data-theme="sunset"] { background: linear-gradient(135deg, #ff6a00, #8e2de2); }
+.theme-dot[data-theme="midnight"] { background: linear-gradient(135deg, #111827, #312e81); }
+.theme-dot.active { border-color: #fff; transform: scale(1.18); }
+
+body[data-theme="sunset"] .background-mesh {
+    background: linear-gradient(45deg, #ff512f 0%, #3a1c71 100%);
+}
+body[data-theme="midnight"] .background-mesh {
+    background: linear-gradient(45deg, #0f172a 0%, #1e1b4b 100%);
+}
+
+.recent-tools-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+/* --- Keyboard Shortcuts & Global Drop Modal --- */
+.shortcuts-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px 18px;
+    align-items: center;
+    font-size: 0.9rem;
+}
+
+.shortcuts-grid kbd {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 0.8rem;
+    font-family: monospace;
+    color: #fff;
+}
+
+.quick-open-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
 body {
     font-family: var(--font-body);
     color: var(--text-main);

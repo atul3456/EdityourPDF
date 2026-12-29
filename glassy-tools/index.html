@@ -7,6 +7,7 @@
     <meta name="keywords" content="free pdf editor, pdf tools, merge pdf, split pdf, compress pdf, client side pdf editor, privacy pdf editor, pdf to word, pdf ocr">
     <meta name="author" content="Atul">
     <meta name="theme-color" content="#1cb5e0">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="manifest" href="manifest.json">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://atul3456.github.io/EdityourPDF/glassy-tools/index.html">
@@ -83,7 +84,7 @@
     <!-- Markdown Parser -->
     <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script defer src="config.js"></script>
-    <link rel="stylesheet" href="style.css?v=8">
+    <link rel="stylesheet" href="style.css?v=9">
 </head>
 
 <body>
@@ -219,6 +220,17 @@
                         <button type="button" class="cat-tab" data-cat="security">Security</button>
                         <button type="button" class="cat-tab" data-cat="ai">AI & OCR</button>
                     </div>
+                    <div class="toolbar-meta-row">
+                        <div class="theme-pills" id="theme-switcher" title="Switch theme">
+                            <button type="button" class="theme-dot active" data-theme="ocean" title="Ocean"></button>
+                            <button type="button" class="theme-dot" data-theme="sunset" title="Sunset"></button>
+                            <button type="button" class="theme-dot" data-theme="midnight" title="Midnight"></button>
+                        </div>
+                        <button type="button" id="btn-show-shortcuts" class="chip-action-btn" title="Keyboard Shortcuts (?)">
+                            <i class="fa-regular fa-keyboard"></i> Shortcuts
+                        </button>
+                    </div>
+                    <div id="recent-tools-bar" class="recent-tools-bar hidden"></div>
                 </div>
                 <p id="no-tools-found" class="hidden" style="color:var(--text-muted);margin:30px 0;">No matching tools found.</p>
                 <div class="home-grid" style="flex-wrap: wrap; justify-content: center;">
@@ -1288,6 +1300,38 @@
         </div>
     </div>
 
+    <!-- Keyboard Shortcuts Modal -->
+    <div id="shortcuts-modal" class="modal-overlay hidden">
+        <div class="glass-panel modal-content" style="max-width:440px;text-align:left;">
+            <h3 style="margin-bottom:14px;"><i class="fa-regular fa-keyboard"></i> Keyboard Shortcuts</h3>
+            <div class="shortcuts-grid">
+                <div><kbd>/</kbd></div><div>Focus tool search</div>
+                <div><kbd>?</kbd></div><div>Open shortcuts guide</div>
+                <div><kbd>Ctrl</kbd> + <kbd>Z</kbd></div><div>Undo in PDF Editor</div>
+                <div><kbd>Ctrl</kbd> + <kbd>Y</kbd></div><div>Redo in PDF Editor</div>
+                <div><kbd>Esc</kbd></div><div>Close open popups</div>
+            </div>
+            <div style="text-align:right;margin-top:18px;">
+                <button type="button" id="btn-close-shortcuts" class="glass-btn secondary">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Global Drag & Drop Quick-Open Modal -->
+    <div id="global-drop-modal" class="modal-overlay hidden">
+        <div class="glass-panel modal-content" style="max-width:440px;">
+            <h3>Open PDF With…</h3>
+            <div id="global-drop-filename" class="file-badge" style="margin:10px 0 16px;">document.pdf</div>
+            <div class="quick-open-grid">
+                <button type="button" class="glass-btn primary" data-drop-action="editor"><i class="fa-solid fa-pen-to-square"></i> Edit PDF</button>
+                <button type="button" class="glass-btn secondary" data-drop-action="compress"><i class="fa-solid fa-file-zipper"></i> Compress</button>
+                <button type="button" class="glass-btn secondary" data-drop-action="merge"><i class="fa-solid fa-layer-group"></i> Merge</button>
+                <button type="button" class="glass-btn secondary" data-drop-action="word"><i class="fa-solid fa-file-word"></i> To Word</button>
+            </div>
+            <button type="button" id="btn-close-global-drop" class="glass-btn secondary" style="margin-top:14px;">Cancel</button>
+        </div>
+    </div>
+
     <!-- Success Modal -->
     <div id="success-modal" class="modal-overlay hidden">
         <div class="glass-panel modal-content">
@@ -1499,7 +1543,7 @@
 
     <!-- Scripts -->
     <script src="advanced-tools.js?v=8"></script>
-    <script src="pdf-manager.js?v=11"></script>
+    <script src="pdf-manager.js?v=12"></script>
 
     <!-- Rotate radio sync & PWA registration -->
     <script>

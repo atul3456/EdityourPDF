@@ -7,6 +7,9 @@
     <meta name="keywords"
         content="free online image editor, crop image, resize image, photo filters, image converter, png to jpg, webp converter, privacy image editor">
     <meta name="author" content="Atul">
+    <meta name="theme-color" content="#1cb5e0">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="manifest" href="manifest.json">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://atul3456.github.io/EdityourPDF/glassy-tools/image-editor.html">
     <title>Free Online Image Editor - EdityourPDF (Crop, Resize, Filters, Convert)</title>
@@ -72,7 +75,7 @@
     <!-- Markdown Parser -->
     <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script defer src="config.js"></script>
-    <link rel="stylesheet" href="style.css?v=7">
+    <link rel="stylesheet" href="style.css?v=9">
 </head>
 
 <body>
@@ -201,11 +204,15 @@
             <!-- ===== IMAGE EDITOR DASHBOARD ===== -->
             <section id="img-editor-dashboard" class="glass-content full-width flex-center">
                 <div style="width:100%;max-width:1200px;">
-                    <div style="text-align:center;margin-bottom:2rem;">
+                    <div style="text-align:center;margin-bottom:1.5rem;">
                         <h2
                             style="font-size:2rem;background:linear-gradient(135deg,#00e5ff,#ff0076);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
                             🖼️ Image Editor Tools</h2>
                         <p style="color:#a5b4fc;">Professional image tools — all in your browser, no upload needed.</p>
+                        <div class="tool-search-wrap" style="margin:16px auto 0;">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="img-tool-search" placeholder="Search image tools (e.g. crop, compress, resize)..." autocomplete="off">
+                        </div>
                     </div>
                     <div class="home-grid" style="flex-wrap:wrap;justify-content:center;">
                         <div class="tool-card large" id="img-card-compress">
@@ -800,6 +807,19 @@
 
     <!-- Scripts -->
     <script src="image-tools.js?v=4"></script>
+    <script>
+        document.getElementById('img-tool-search')?.addEventListener('input', (e) => {
+            const q = e.target.value.trim().toLowerCase();
+            document.querySelectorAll('#img-editor-dashboard .tool-card.large').forEach(card => {
+                card.style.display = (!q || card.innerText.toLowerCase().includes(q)) ? '' : 'none';
+            });
+        });
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+            });
+        }
+    </script>
 
 </body>
 

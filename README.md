@@ -1,125 +1,32 @@
 # ✏️ EdityourPDF
 
-A powerful, beautifully designed PDF & Image editor that runs **entirely in your browser**. Your files never leave your device — 100% client-side processing.
+A fast, **100% browser-based** PDF & Image editing suite with a Glassogradiant UI. Your files never leave your device — zero server uploads.
 
-> **🔒 Privacy First** — No server uploads. Everything is processed locally.
-
----
-
-## ✨ Features
-
-### 📄 PDF Tools
-| Tool | Description |
-|------|-------------|
-| **PDF Editor** | Full inline editor with text, images, signatures, highlights, and drawing |
-| **Merge PDFs** | Combine multiple PDFs into one |
-| **Split PDF** | Extract specific pages or split into individual files |
-| **Compress** | Target a specific file size (MB/KB) with smart compression |
-| **Rotate Pages** | Rotate all or selected pages (90°, 180°, 270°) |
-| **Watermark** | Add text watermarks with live preview, position control, rotation, and color |
-| **Add Page Numbers** | Customizable position, format, and starting number |
-| **Reorder Pages** | Drag-and-drop page reordering with thumbnails |
-| **Delete Pages** | Select and remove specific pages |
-| **Redact Content** | Black out sensitive information |
-| **Compare PDFs** | Side-by-side visual comparison with diff overlay |
-| **Resize Pages** | Convert to A4, Letter, Legal, A3, A5 |
-| **PDF to Images** | Export pages as JPG (single or ZIP) |
-| **PDF to Text** | Extract all text content |
-| **PDF to Excel/CSV** | Extract tabular data |
-| **PDF to Word** | Convert to DOCX format |
-| **PDF to PowerPoint** | Convert to PPTX format |
-| **PDF to Markdown** | Extract formatted markdown text |
-| **Fill PDF Forms** | Fill and flatten form fields |
-| **View Metadata** | View document properties and info |
-| **E-Sign** | Draw or type electronic signatures |
-| **OCR** | Extract text from scanned PDFs using Tesseract.js |
-| **AI Summary** | Summarize PDF content using Gemini AI |
-
-### 🖼️ Image Tools
-| Tool | Description |
-|------|-------------|
-| **Image Editor** | Crop, resize, rotate, flip, and adjust images |
-| **Filters** | Apply grayscale, sepia, blur, sharpen, and more |
-| **Format Converter** | Convert between PNG, JPG, WebP, BMP |
-| **Batch Processing** | Edit multiple images at once |
+🌐 **Live Site:** https://atul3456.github.io/EdityourPDF/glassy-tools/
 
 ---
 
-## 🎨 Design
+## ✨ Highlights
 
-Built with a modern **glassmorphism UI** featuring:
-- Frosted glass panels with backdrop blur effects
-- Smooth micro-animations and hover transitions
-- Dark mode aesthetic with vibrant gradient accents
-- Fully responsive — works on desktop, tablet, and mobile
+- **Instant Search & Category Filter** — Quickly find any of the 25+ PDF tools (`/` to focus search) and Image tools.
+- **Recently Used Tools** — Saved locally in `localStorage` for fast access.
+- **Theme Switcher** — Ocean, Sunset, and Midnight gradient themes (persisted locally).
+- **Keyboard Shortcuts Guide** — Press `?` anytime (`Ctrl+Z` / `Ctrl+Y` Undo/Redo, `Esc` to close popups).
+- **Drag & Drop Anywhere** — Drop a PDF anywhere on the home dashboard to quickly open it in Edit, Compress, Merge, or PDF to Word.
+- **Chained Workflows & Share** — After finishing a task, jump straight to **Edit** / **Compress** or **Share** directly on mobile.
+- **PWA (Installable & Offline Ready)** — Install to home screen / desktop via `manifest.json` and `service-worker.js`.
 
----
+## 📄 PDF Tools (`index.html`)
 
-## 🛠️ Tech Stack
+- **Core:** PDF Editor (text, images, signatures, crop, Undo/Redo), Merge, Split, Compress (**Lossless Sharp Text** + **Target Size KB/MB**)
+- **Convert:** PDF ↔ Images, Photo to PDF, PDF to Word/PPT/Writer (**Editable Text** + **Exact Visual** modes), PDF to Excel/CSV, PDF to Text, PDF to Markdown
+- **Organize & Edit:** Rotate, Reorder, Delete Pages, Resize Pages (A4/Letter/Legal/Custom), Watermark, Page Numbers, Fill PDF Form
+- **Security & AI:** Protect/Unlock, Redact, Compare PDFs, Metadata Viewer, OCR (Tesseract.js), Summarize PDF (requires `GEMINI_API_KEY` in `glassy-tools/config.js`)
 
-- **Frontend:** HTML5, CSS3, Vanilla JavaScript
-- **PDF Engine:** [PDF-lib](https://pdf-lib.js.org/) (creation/editing) + [PDF.js](https://mozilla.github.io/pdf.js/) (rendering)
-- **OCR:** [Tesseract.js](https://tesseract.projectnaptha.com/)
-- **AI:** Google Gemini API (optional, for summarization)
-- **Conversions:** PptxGenJS, docx library
-- **Design:** Custom glassmorphism CSS, Google Fonts (Outfit)
+## 🖼️ Image Editor (`image-editor.html`)
 
----
+- Compress (target KB/MB), Enhance (brightness/contrast/sharpness/filters), Edit (crop, draw, text), Resize, Convert (PNG/JPG/WebP), Watermark, Rotate, Add Text.
 
-## 🚀 Getting Started
+## 🚀 Running Locally
 
-### Run Locally
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/atul3456/EdityourPDF.git
-   ```
-2. Serve the `glassy-tools/` folder with any local server:
-   ```bash
-   # Using XAMPP — place in htdocs/
-   # Or using Python:
-   cd EdityourPDF/glassy-tools
-   python -m http.server 8080
-   ```
-3. Open `http://localhost:8080` in your browser
-
-### GitHub Pages
-Visit the live site: [https://atul3456.github.io/EdityourPDF/glassy-tools/](https://atul3456.github.io/EdityourPDF/glassy-tools/)
-
----
-
-## 📁 Project Structure
-
-```
-EdityourPDF/
-├── glassy-tools/          # Main web app
-│   ├── index.html         # Home page + PDF editor
-│   ├── image-editor.html  # Standalone image editor
-│   ├── style.css          # Global styles (glassmorphism)
-│   ├── pdf-manager.js     # PDF editor engine
-│   ├── advanced-tools.js  # Standalone tool processors
-│   ├── image-tools.js     # Image editor logic
-│   ├── config.js          # API keys configuration
-│   ├── about.html         # About page
-│   ├── help.html          # Help & FAQ
-│   ├── donate.html        # Support page
-│   └── feedback.html      # Feedback form
-├── android-app/           # Capacitor Android wrapper
-├── .gitignore
-└── README.md
-```
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! Feel free to open issues or submit pull requests.
-
----
-
-## 📜 License
-
-This project is free and open source.
-
----
-
-**Developed by Atul** ❤️
+Open `glassy-tools/index.html` with any static server (e.g. XAMPP Apache, VS Code Live Server, or GitHub Pages). No Node.js backend required!
