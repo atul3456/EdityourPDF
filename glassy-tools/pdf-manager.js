@@ -1105,23 +1105,6 @@ document.addEventListener('DOMContentLoaded', () => {
         obs.observe(pdfMainContainer, { childList: true, subtree: true });
     }
 
-    // --- Theme Switcher (persisted in localStorage) ---
-    const savedTheme = localStorage.getItem('edityourpdf-theme') || 'ocean';
-    document.body.dataset.theme = savedTheme;
-    const themeBtns = document.querySelectorAll('#theme-switcher .theme-dot');
-    function updateThemeUI(t) {
-        themeBtns.forEach(b => b.classList.toggle('active', b.dataset.theme === t));
-    }
-    updateThemeUI(savedTheme);
-    themeBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-            const t = btn.dataset.theme || 'ocean';
-            document.body.dataset.theme = t;
-            localStorage.setItem('edityourpdf-theme', t);
-            updateThemeUI(t);
-        });
-    });
-
     // --- Recently Used Tools (persisted in localStorage) ---
     const RECENT_KEY = 'edityourpdf-recent-tools';
     const recentBar = document.getElementById('recent-tools-bar');

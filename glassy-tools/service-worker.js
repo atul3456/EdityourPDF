@@ -1,10 +1,11 @@
-const CACHE_NAME = 'edityourpdf-v2';
+const CACHE_NAME = 'edityourpdf-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
   './image-editor.html',
   './style.css',
   './config.js',
+  './theme.js',
   './pdf-manager.js',
   './advanced-tools.js',
   './image-tools.js',
