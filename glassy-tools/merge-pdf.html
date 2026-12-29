@@ -133,7 +133,10 @@
         </main>
     </div>
 
-    <script src="pdf-manager.js"></script>
-    <script src="advanced-tools.js"></script>
+    <script>
+        document.getElementById('merge-drop-zone')?.addEventListener('click', () => {
+            window.location.href = 'index.html?tool=merge';
+        });
+    </script>
 </body>
 </html>

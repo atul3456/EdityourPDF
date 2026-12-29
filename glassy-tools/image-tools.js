@@ -6,19 +6,6 @@
 
 /* ---------- UTILITIES ---------- */
 
-function imgShowSection(id) {
-    document.querySelectorAll('.img-tool-section, #img-editor-dashboard, #home-dashboard').forEach(s => s.classList.add('hidden'));
-    const sec = document.getElementById(id);
-    if (sec) sec.classList.remove('hidden');
-    window.scrollTo(0, 0);
-}
-
-function imgGoHome() {
-    document.querySelectorAll('.img-tool-section, #img-editor-dashboard').forEach(s => s.classList.add('hidden'));
-    document.getElementById('img-editor-dashboard').classList.remove('hidden');
-    window.scrollTo(0, 0);
-}
-
 function imgFileToCanvas(file) {
     return new Promise((resolve, reject) => {
         const img = new Image();
@@ -39,10 +26,6 @@ function imgFileToCanvas(file) {
 
 function canvasToBlob(canvas, mime = 'image/jpeg', quality = 0.92) {
     return new Promise(resolve => canvas.toBlob(resolve, mime, quality));
-}
-
-function blobToFile(blob, name) {
-    return new File([blob], name, { type: blob.type });
 }
 
 function formatBytes(bytes) {
@@ -242,7 +225,6 @@ function setupImgDropZone(zoneId, inputId, cb, acceptMultiple = false) {
     const preview = document.getElementById('img-enhance-preview');
 
     function getSlider(id) { return parseFloat(document.getElementById(id)?.value ?? 0); }
-    function getLabel(id) { return document.getElementById(id); }
 
     function applyFilters() {
         if (!enhCanvas || !enhOrigImage) return;
@@ -424,40 +406,102 @@ function setupImgDropZone(zoneId, inputId, cb, acceptMultiple = false) {
     const dimB = document.getElementById('crop-dim-bottom');
     const dimL = document.getElementById('crop-dim-left');
     const dimR = document.getElementById('crop-dim-right');
+    const inputCropW = document.getElementById('crop-input-w');
+    const inputCropH = document.getElementById('crop-input-h');
+    const lockRatioBtn = document.getElementById('crop-lock-ratio-btn');
+    const floatingBar = document.getElementById('crop-floating-toolbar');
+    let isRatioLocked = false;
+    let drawStartPos = null;
 
     window.cropSetMode = function (newMode) {
         cropMode = newMode;
-        const bFree = document.getElementById('crop-mode-free-btn');
-        const bRatio = document.getElementById('crop-mode-ratio-btn');
-        if (bFree) bFree.className = 'glass-btn ' + (cropMode === 'free' ? 'primary' : 'secondary') + ' small';
-        if (bRatio) bRatio.className = 'glass-btn ' + (cropMode === 'ratio' ? 'primary' : 'secondary') + ' small';
-
-        const ratioPresets = document.getElementById('crop-ratio-presets');
-        if (cropMode === 'ratio') {
-            ratioPresets?.classList.remove('hidden');
-            document.body.classList.add('crop-mode-ratio');
-            if (!currentRatio) {
-                document.querySelector('.crop-ratio-btn')?.click();
-            } else {
-                enforceRatio();
-            }
-        } else {
-            ratioPresets?.classList.add('hidden');
-            document.body.classList.remove('crop-mode-ratio');
+        if (cropMode === 'free') {
             currentRatio = null;
-            document.querySelectorAll('.crop-ratio-btn').forEach(btn => btn.classList.replace('primary', 'secondary'));
+            document.body.classList.remove('crop-mode-ratio');
+        } else {
+            document.body.classList.add('crop-mode-ratio');
+            if (currentRatio) enforceRatio();
         }
+        updateRatioButtons();
     };
 
-    document.querySelectorAll('.crop-ratio-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            document.querySelectorAll('.crop-ratio-btn').forEach(b => b.classList.replace('primary', 'secondary'));
-            e.target.classList.replace('secondary', 'primary');
-            const ratioStr = e.target.getAttribute('data-ratio');
-            const parts = ratioStr.split(':');
-            currentRatio = parseFloat(parts[0]) / parseFloat(parts[1] || 1);
-            enforceRatio();
+    function updateRatioButtons() {
+        document.querySelectorAll('.crop-ratio-btn').forEach(btn => {
+            const r = btn.getAttribute('data-ratio');
+            let isActive = false;
+            if (r === 'free' && cropMode === 'free') isActive = true;
+            else if (cropMode === 'ratio' && currentRatio) {
+                if (r !== 'free') {
+                    const parts = r.split(':');
+                    const val = parseFloat(parts[0]) / parseFloat(parts[1] || 1);
+                    if (Math.abs(val - currentRatio) < 0.02) isActive = true;
+                }
+            }
+            if (isActive) {
+                btn.classList.remove('secondary');
+                btn.classList.add('primary');
+            } else {
+                btn.classList.remove('primary');
+                btn.classList.add('secondary');
+            }
         });
+    }
+
+    document.querySelectorAll('.crop-ratio-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const ratioStr = btn.getAttribute('data-ratio');
+            if (ratioStr === 'free') {
+                cropSetMode('free');
+            } else {
+                const parts = ratioStr.split(':');
+                currentRatio = parseFloat(parts[0]) / parseFloat(parts[1] || 1);
+                cropSetMode('ratio');
+                enforceRatio();
+            }
+        });
+    });
+
+    // Lock Ratio Toggle
+    lockRatioBtn?.addEventListener('click', () => {
+        isRatioLocked = !isRatioLocked;
+        lockRatioBtn.classList.toggle('primary', isRatioLocked);
+        lockRatioBtn.classList.toggle('secondary', !isRatioLocked);
+        const icon = document.getElementById('crop-lock-icon');
+        if (icon) {
+            icon.className = isRatioLocked ? 'fa-solid fa-link' : 'fa-solid fa-link-slash';
+        }
+        if (isRatioLocked && box.h > 0) {
+            currentRatio = box.w / box.h;
+            cropMode = 'ratio';
+            updateRatioButtons();
+        }
+    });
+
+    // Manual Numeric Input Listeners
+    inputCropW?.addEventListener('input', () => {
+        if (!editCanvas || editMode !== 'crop') return;
+        const actualW = parseInt(inputCropW.value);
+        if (isNaN(actualW) || actualW < 10) return;
+        const newDisplayW = actualW / imgDisplay.scale;
+        box.w = Math.min(newDisplayW, imgDisplay.w - box.x);
+        if (isRatioLocked || (cropMode === 'ratio' && currentRatio)) {
+            const r = currentRatio || (box.w / box.h);
+            box.h = box.w / r;
+        }
+        updateBoxDOM(false);
+    });
+
+    inputCropH?.addEventListener('input', () => {
+        if (!editCanvas || editMode !== 'crop') return;
+        const actualH = parseInt(inputCropH.value);
+        if (isNaN(actualH) || actualH < 10) return;
+        const newDisplayH = actualH / imgDisplay.scale;
+        box.h = Math.min(newDisplayH, imgDisplay.h - box.y);
+        if (isRatioLocked || (cropMode === 'ratio' && currentRatio)) {
+            const r = currentRatio || (box.w / box.h);
+            box.w = box.h * r;
+        }
+        updateBoxDOM(false);
     });
 
     function initCropBox() {
@@ -466,12 +510,12 @@ function setupImgDropZone(zoneId, inputId, cb, acceptMultiple = false) {
         imgDisplay.h = editCanvas.clientHeight;
         imgDisplay.scale = editCanvas.width / imgDisplay.w;
 
-        // Container sizing to perfectly match the displayed CSS size of the canvas
+        // Container sizing to match displayed CSS size of canvas
         cropContainer.style.width = imgDisplay.w + 'px';
         cropContainer.style.height = imgDisplay.h + 'px';
         cropContainer.classList.remove('hidden');
 
-        // Initial box bounds
+        // Default initial box (90% width & height centered)
         const initW = imgDisplay.w * 0.9;
         const initH = imgDisplay.h * 0.9;
         box = {
@@ -485,21 +529,39 @@ function setupImgDropZone(zoneId, inputId, cb, acceptMultiple = false) {
         else updateBoxDOM();
     }
 
+    function resetCropBox(max = false) {
+        if (!imgDisplay.w) return;
+        if (max) {
+            box = { x: 0, y: 0, w: imgDisplay.w, h: imgDisplay.h };
+        } else {
+            const initW = imgDisplay.w * 0.9;
+            const initH = imgDisplay.h * 0.9;
+            box = {
+                x: (imgDisplay.w - initW) / 2,
+                y: (imgDisplay.h - initH) / 2,
+                w: initW,
+                h: initH
+            };
+        }
+        if (cropMode === 'ratio' && currentRatio) enforceRatio();
+        else updateBoxDOM();
+    }
+
     function enforceRatio() {
         if (!currentRatio || imgDisplay.w === 0) return;
         let newW = box.w; let newH = newW / currentRatio;
         if (newH > imgDisplay.h) { newH = imgDisplay.h; newW = newH * currentRatio; }
         if (newW > imgDisplay.w) { newW = imgDisplay.w; newH = newW / currentRatio; }
         let newX = box.x; let newY = box.y;
-        if (newX + newW > imgDisplay.w) newX = imgDisplay.w - newW;
-        if (newY + newH > imgDisplay.h) newY = imgDisplay.h - newH;
+        if (newX + newW > imgDisplay.w) newX = Math.max(0, imgDisplay.w - newW);
+        if (newY + newH > imgDisplay.h) newY = Math.max(0, imgDisplay.h - newH);
         box.w = newW; box.h = newH; box.x = newX; box.y = newY;
         updateBoxDOM();
     }
 
-    function updateBoxDOM() {
-        box.x = Math.max(0, Math.min(box.x, imgDisplay.w - box.w));
-        box.y = Math.max(0, Math.min(box.y, imgDisplay.h - box.h));
+    function updateBoxDOM(updateInputs = true) {
+        box.x = Math.max(0, Math.min(box.x, imgDisplay.w - 20));
+        box.y = Math.max(0, Math.min(box.y, imgDisplay.h - 20));
         box.w = Math.max(20, Math.min(box.w, imgDisplay.w - box.x));
         box.h = Math.max(20, Math.min(box.h, imgDisplay.h - box.y));
 
@@ -515,13 +577,44 @@ function setupImgDropZone(zoneId, inputId, cb, acceptMultiple = false) {
 
         const actualW = Math.round(box.w * imgDisplay.scale);
         const actualH = Math.round(box.h * imgDisplay.scale);
-        cropInfoBar.textContent = `Selection: ${actualW} × ${actualH} px`;
+
+        if (updateInputs) {
+            if (inputCropW && document.activeElement !== inputCropW) inputCropW.value = actualW;
+            if (inputCropH && document.activeElement !== inputCropH) inputCropH.value = actualH;
+        }
+
+        let ratioLabel = '';
+        if (cropMode === 'ratio' && currentRatio) {
+            ratioLabel = ` (${currentRatio === 1 ? '1:1' : currentRatio.toFixed(2)})`;
+        }
+        if (cropInfoBar) {
+            cropInfoBar.textContent = `${actualW} × ${actualH} px${ratioLabel}`;
+        }
+
+        // Position Floating Action Bar
+        if (floatingBar) {
+            if (box.y + box.h + 50 > imgDisplay.h && box.y > 50) {
+                floatingBar.classList.add('flipped-top');
+            } else {
+                floatingBar.classList.remove('flipped-top');
+            }
+        }
     }
 
-    // Drag Interaction for Crop
+    // Drag Interaction for Crop (Handles + Move + Drag-to-Draw)
     function getPointerPosCrop(e) {
-        if (e.touches && e.touches.length > 0) return { x: e.touches[0].clientX, y: e.touches[0].clientY };
-        return { x: e.clientX, y: e.clientY };
+        const rect = cropContainer.getBoundingClientRect();
+        let clientX = e.clientX, clientY = e.clientY;
+        if (e.touches && e.touches.length > 0) {
+            clientX = e.touches[0].clientX;
+            clientY = e.touches[0].clientY;
+        }
+        return {
+            x: clientX - rect.left,
+            y: clientY - rect.top,
+            clientX,
+            clientY
+        };
     }
 
     cropContainer.addEventListener('mousedown', dragStart, { passive: false });
@@ -534,26 +627,63 @@ function setupImgDropZone(zoneId, inputId, cb, acceptMultiple = false) {
     function dragStart(e) {
         if (editMode !== 'crop') return;
         const target = e.target;
-        if (target.classList.contains('crop-h')) dragType = target.getAttribute('data-h');
-        else if (target === cropBoxEl || target.classList.contains('crop-grid-line')) dragType = 'move';
-        else return;
+
+        // Ignore clicks on floating action bar buttons so they can be clicked normally
+        if (target.closest('#crop-floating-toolbar')) return;
 
         e.preventDefault();
         isCropDragging = true;
+        cropBoxEl.classList.add('dragging');
         const pos = getPointerPosCrop(e);
-        startX = pos.x; startY = pos.y;
+        startX = pos.clientX; startY = pos.clientY;
         startBox = { ...box };
+
+        if (target.classList.contains('crop-h')) {
+            dragType = target.getAttribute('data-h');
+        } else if (target === cropBoxEl || target.classList.contains('crop-grid-line') || target.classList.contains('crop-bracket')) {
+            dragType = 'move';
+        } else {
+            // Clicked outside box (on dimmed area or container background) -> START DRAG-TO-DRAW NEW BOX!
+            dragType = 'draw';
+            drawStartPos = { x: pos.x, y: pos.y };
+            box = { x: pos.x, y: pos.y, w: 10, h: 10 };
+            updateBoxDOM();
+        }
     }
 
     function dragMove(e) {
         if (!isCropDragging || editMode !== 'crop') return;
         e.preventDefault();
         const pos = getPointerPosCrop(e);
-        const dx = pos.x - startX; const dy = pos.y - startY;
+        const dx = pos.clientX - startX; const dy = pos.clientY - startY;
+
+        if (dragType === 'draw') {
+            let x1 = Math.min(drawStartPos.x, pos.x);
+            let y1 = Math.min(drawStartPos.y, pos.y);
+            let x2 = Math.max(drawStartPos.x, pos.x);
+            let y2 = Math.max(drawStartPos.y, pos.y);
+
+            let w = x2 - x1;
+            let h = y2 - y1;
+
+            if (cropMode === 'ratio' && currentRatio) {
+                h = w / currentRatio;
+                if (y1 + h > imgDisplay.h) {
+                    h = imgDisplay.h - y1;
+                    w = h * currentRatio;
+                }
+            }
+
+            box = { x: x1, y: y1, w, h };
+            updateBoxDOM();
+            return;
+        }
 
         if (dragType === 'move') {
-            box.x = startBox.x + dx; box.y = startBox.y + dy;
-            updateBoxDOM(); return;
+            box.x = Math.max(0, Math.min(startBox.x + dx, imgDisplay.w - startBox.w));
+            box.y = Math.max(0, Math.min(startBox.y + dy, imgDisplay.h - startBox.h));
+            updateBoxDOM();
+            return;
         }
 
         let newBox = { ...startBox };
@@ -568,14 +698,14 @@ function setupImgDropZone(zoneId, inputId, cb, acceptMultiple = false) {
         box = newBox;
 
         if (cropMode === 'ratio' && currentRatio) {
-            if (['se', 'sw', 'ne', 'nw'].includes(dragType)) {
-                let adjH = box.w / currentRatio;
-                let adjW = box.h * currentRatio;
-                if (Math.abs(dx) > Math.abs(dy)) {
-                    box.h = adjH; if (dragType.includes('n')) box.y = startBox.y + startBox.h - box.h;
-                } else {
-                    box.w = adjW; if (dragType.includes('w')) box.x = startBox.x + startBox.w - box.w;
-                }
+            let adjH = box.w / currentRatio;
+            let adjW = box.h * currentRatio;
+            if (dragType.includes('e') || dragType.includes('w')) {
+                box.h = adjH;
+                if (dragType.includes('n')) box.y = startBox.y + startBox.h - box.h;
+            } else {
+                box.w = adjW;
+                if (dragType.includes('w')) box.x = startBox.x + startBox.w - box.w;
             }
         }
         updateBoxDOM();
@@ -584,9 +714,11 @@ function setupImgDropZone(zoneId, inputId, cb, acceptMultiple = false) {
     function dragEnd() {
         isCropDragging = false;
         dragType = null;
+        cropBoxEl.classList.remove('dragging');
     }
 
-    document.getElementById('btn-crop-apply')?.addEventListener('click', () => {
+    // Apply Crop Function
+    function applyCrop() {
         if (!editCanvas || editMode !== 'crop') return;
         const scale = imgDisplay.scale;
         const actualX = Math.round(box.x * scale);
@@ -597,7 +729,7 @@ function setupImgDropZone(zoneId, inputId, cb, acceptMultiple = false) {
         if (actualW < 5 || actualH < 5) return;
         saveHistory();
 
-        // Extract the cropped region
+        // Extract cropped region
         const data = editCtx.getImageData(actualX, actualY, actualW, actualH);
 
         // Update canvas internal resolution to cropped size
@@ -605,41 +737,67 @@ function setupImgDropZone(zoneId, inputId, cb, acceptMultiple = false) {
         editCanvas.height = actualH;
         editCtx.putImageData(data, 0, 0);
 
-        // Recalculate CSS display size to maintain aspect ratio
+        // Recalculate CSS display size
         const containerMaxW = Math.min(window.innerWidth - 40, 700);
         const aspectRatio = actualW / actualH;
         let cssW, cssH;
         if (actualW <= containerMaxW) {
-            cssW = actualW;
-            cssH = actualH;
+            cssW = actualW; cssH = actualH;
         } else {
-            cssW = containerMaxW;
-            cssH = containerMaxW / aspectRatio;
+            cssW = containerMaxW; cssH = containerMaxW / aspectRatio;
         }
 
-        // Apply CSS dimensions to prevent stretching
         editCanvas.style.width = cssW + 'px';
         editCanvas.style.height = cssH + 'px';
 
-        // Update imgDisplay values so crop box overlay aligns correctly
         imgDisplay.w = cssW;
         imgDisplay.h = cssH;
         imgDisplay.scale = actualW / cssW;
 
-        // Also update the _origCanvas reference to the cropped content
         const newOrigCanvas = document.createElement('canvas');
         newOrigCanvas.width = actualW;
         newOrigCanvas.height = actualH;
         newOrigCanvas.getContext('2d').putImageData(data, 0, 0);
         editCanvas._origCanvas = newOrigCanvas;
 
-        // Hide crop overlay, then re-initialize after layout settles
         cropContainer.classList.add('hidden');
+        imgShowToast('Crop applied successfully!', 'success');
+
         requestAnimationFrame(() => {
             requestAnimationFrame(() => {
                 initCropBox();
             });
         });
+    }
+
+    // Cancel Crop Function
+    function cancelCrop() {
+        document.getElementById('edit-mode-none')?.click();
+    }
+
+    // Floating & Top Toolbar Button Listeners
+    document.getElementById('btn-crop-apply')?.addEventListener('click', applyCrop);
+    document.getElementById('crop-float-apply')?.addEventListener('click', applyCrop);
+    document.getElementById('crop-float-cancel')?.addEventListener('click', cancelCrop);
+    document.getElementById('crop-float-reset')?.addEventListener('click', () => resetCropBox(false));
+    document.getElementById('crop-float-max')?.addEventListener('click', () => resetCropBox(true));
+    document.getElementById('btn-crop-reset')?.addEventListener('click', () => resetCropBox(true));
+
+    // Double Click inside Crop Box to Apply
+    cropBoxEl.addEventListener('dblclick', () => {
+        if (editMode === 'crop') applyCrop();
+    });
+
+    // Keyboard Shortcuts (Enter = Apply, Esc = Cancel)
+    window.addEventListener('keydown', (e) => {
+        if (editMode !== 'crop') return;
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            applyCrop();
+        } else if (e.key === 'Escape') {
+            e.preventDefault();
+            cancelCrop();
+        }
     });
 
     window.addEventListener('resize', () => {
@@ -784,12 +942,6 @@ function setupImgDropZone(zoneId, inputId, cb, acceptMultiple = false) {
         document.getElementById('img-resize-w').value = canvas.width;
         document.getElementById('img-resize-h').value = canvas.height;
         document.getElementById('img-resize-options').classList.remove('hidden');
-    });
-
-    document.getElementById('img-resize-w')?.addEventListener('input', () => {
-        if (document.getElementById('img-resize-lock')?.checked) {
-            // auto-calc height (requires original ratio)
-        }
     });
 
     document.getElementById('btn-process-img-resize')?.addEventListener('click', async () => {
@@ -1228,27 +1380,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.nav-link, .drawer-link').forEach(l => {
         l.addEventListener('click', () => closeDrawer());
     });
-
-    // --- Section Routing (within the Image Editor page) ---
-    function showSection(id) {
-        const allSections = [
-            'home-dashboard', 'img-editor-dashboard',
-            'merge-section', 'photo-pdf-section', 'ocr-section', 'summarize-section',
-            'pdf-ppt-section', 'pdf-word-section', 'pdf-writer-section', 'security-section',
-            'compress-section', 'convert-section', 'split-section', 'rotate-section',
-            'watermark-section', 'pagenums-section', 'pdf-excel-section', 'reorder-section',
-            'pdf-text-section', 'metadata-section', 'redact-section', 'compare-section',
-            'pdf-markdown-section', 'form-filler-section', 'delete-pages-section', 'page-resize-section',
-        ];
-        document.querySelectorAll('.img-tool-section').forEach(s => s.classList.add('hidden'));
-        allSections.forEach(sid => {
-            const el = document.getElementById(sid);
-            if (el) el.classList.toggle('hidden', sid !== id);
-        });
-        const editor = document.getElementById('editor-workspace');
-        if (editor) editor.classList.add('hidden');
-        window.scrollTo(0, 0);
-    }
 
     // Image tool cards routing (these work within the single page)
     const imgRoutes = {

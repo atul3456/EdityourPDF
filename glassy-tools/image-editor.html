@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="keywords" content="free online image editor, crop image, resize image, photo filters, image converter, png to jpg, webp converter, privacy image editor">
+    <meta name="keywords"
+        content="free online image editor, crop image, resize image, photo filters, image converter, png to jpg, webp converter, privacy image editor">
     <meta name="author" content="Atul">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://atul3456.github.io/EdityourPDF/glassy-tools/image-editor.html">
@@ -19,7 +20,8 @@
     <meta property="og:site_name" content="EdityourPDF">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Free Online Image Editor - EdityourPDF">
-    <meta name="twitter:description" content="Edit photos and images directly in your browser with zero server uploads. Fast, free, and private.">
+    <meta name="twitter:description"
+        content="Edit photos and images directly in your browser with zero server uploads. Fast, free, and private.">
 
     <!-- Schema.org JSON-LD Structured Data for Search Engines & LLMs -->
     <script type="application/ld+json">
@@ -71,8 +73,6 @@
     <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script defer src="config.js"></script>
     <link rel="stylesheet" href="style.css?v=7">
-    <!-- Generate Image Tool (standalone) -->
-    <link rel="stylesheet" href="generate-image.css?v=1">
 </head>
 
 <body>
@@ -163,7 +163,8 @@
                     <a href="index.html" class="drawer-link" id="drawer-pdf-tools"><i class="fa-solid fa-file-pdf"></i>
                         PDF
                         Tools</a>
-                    <a href="image-editor.html" class="drawer-link" id="drawer-img-editor"><i class="fa-solid fa-image"></i> Image
+                    <a href="image-editor.html" class="drawer-link" id="drawer-img-editor"><i
+                            class="fa-solid fa-image"></i> Image
                         Editor</a>
                     <div class="drawer-divider"></div>
                     <a href="about.html" class="drawer-link" id="drawer-about"><i class="fa-solid fa-circle-info"></i>
@@ -396,39 +397,60 @@
                         </div>
                         <!-- Crop options -->
                         <div id="edit-crop-options" class="hidden" style="padding:10px 0;">
-                            <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
-                                <button id="crop-mode-free-btn" class="glass-btn primary small"
-                                    onclick="cropSetMode('free')">
-                                    <i class="fa-solid fa-vector-square"></i> Free Crop
-                                </button>
-                                <button id="crop-mode-ratio-btn" class="glass-btn secondary small"
-                                    onclick="cropSetMode('ratio')">
-                                    <i class="fa-solid fa-crop"></i> Aspect Ratio
-                                </button>
-                                <button id="btn-crop-apply" class="glass-btn primary small" style="margin-left:auto;">
-                                    <i class="fa-solid fa-check"></i> Apply Crop
-                                </button>
-                            </div>
-                            <!-- Ratio presets -->
-                            <div id="crop-ratio-presets" class="hidden"
-                                style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+                            <!-- Ratio Presets Chips Bar -->
+                            <div class="crop-toolbar-row"
+                                style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+                                <span style="color:#a5b4fc;font-size:0.82rem;font-weight:600;margin-right:2px;"><i
+                                        class="fa-solid fa-shapes"></i> Ratio:</span>
+                                <button class="glass-btn primary small crop-ratio-btn" data-ratio="free"><i
+                                        class="fa-solid fa-expand"></i> Free</button>
                                 <button class="glass-btn secondary small crop-ratio-btn" data-ratio="1:1">⬜ 1:1</button>
-                                <button class="glass-btn secondary small crop-ratio-btn" data-ratio="4:3">🖼️
-                                    4:3</button>
                                 <button class="glass-btn secondary small crop-ratio-btn" data-ratio="16:9">📺
                                     16:9</button>
-                                <button class="glass-btn secondary small crop-ratio-btn" data-ratio="3:4">📱
-                                    3:4</button>
                                 <button class="glass-btn secondary small crop-ratio-btn" data-ratio="9:16">📱
                                     9:16</button>
-                                <button class="glass-btn secondary small crop-ratio-btn" data-ratio="1.41:1">📄
+                                <button class="glass-btn secondary small crop-ratio-btn" data-ratio="4:3">🖼️
+                                    4:3</button>
+                                <button class="glass-btn secondary small crop-ratio-btn" data-ratio="3:4">📱
+                                    3:4</button>
+                                <button class="glass-btn secondary small crop-ratio-btn" data-ratio="4:5">📸
+                                    4:5</button>
+                                <button class="glass-btn secondary small crop-ratio-btn" data-ratio="1.414:1">📄
                                     A4</button>
-                                <button class="glass-btn secondary small crop-ratio-btn" data-ratio="1:1.41">📄 A4
-                                    Port</button>
                                 <button class="glass-btn secondary small crop-ratio-btn" data-ratio="2:1">🎞️
                                     2:1</button>
                             </div>
-                            <div id="crop-info-bar" style="color:#a5b4fc;font-size:0.82rem;min-height:18px;"></div>
+
+                            <!-- Fine Tuning Row (Numeric W x H in Px) -->
+                            <div
+                                style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px;background:rgba(255,255,255,0.04);padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.08);">
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <label for="crop-input-w"
+                                        style="color:#a5b4fc;font-size:0.82rem;font-weight:500;">W:</label>
+                                    <input type="number" id="crop-input-w" class="glass-input"
+                                        style="width:75px;padding:4px 8px;font-size:0.85rem;" min="10"
+                                        placeholder="Width">
+                                    <span style="color:#818cf8;font-size:0.8rem;">px</span>
+                                </div>
+                                <button id="crop-lock-ratio-btn" class="glass-btn secondary small"
+                                    title="Lock Aspect Ratio" style="padding:4px 10px;">
+                                    <i class="fa-solid fa-link" id="crop-lock-icon"></i>
+                                </button>
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <label for="crop-input-h"
+                                        style="color:#a5b4fc;font-size:0.82rem;font-weight:500;">H:</label>
+                                    <input type="number" id="crop-input-h" class="glass-input"
+                                        style="width:75px;padding:4px 8px;font-size:0.85rem;" min="10"
+                                        placeholder="Height">
+                                    <span style="color:#818cf8;font-size:0.8rem;">px</span>
+                                </div>
+                                <div id="crop-info-bar"
+                                    style="color:#e0e7ff;font-size:0.82rem;font-weight:500;margin-left:auto;"></div>
+                                <button id="btn-crop-reset" class="glass-btn secondary small"><i
+                                        class="fa-solid fa-arrows-to-eye"></i> Full</button>
+                                <button id="btn-crop-apply" class="glass-btn primary small"><i
+                                        class="fa-solid fa-check"></i> Apply</button>
+                            </div>
                         </div>
                         <!-- Canvas and Crop Container -->
                         <div class="img-canvas-scroll" style="position:relative;display:inline-block;">
@@ -449,6 +471,12 @@
                                     <div class="crop-grid-line crop-grid-v2"></div>
                                     <div class="crop-grid-line crop-grid-h1"></div>
                                     <div class="crop-grid-line crop-grid-h2"></div>
+                                    <!-- Corner Brackets -->
+                                    <div class="crop-bracket crop-bracket-nw"></div>
+                                    <div class="crop-bracket crop-bracket-ne"></div>
+                                    <div class="crop-bracket crop-bracket-se"></div>
+                                    <div class="crop-bracket crop-bracket-sw"></div>
+                                    <!-- Drag Handles -->
                                     <div class="crop-h" data-h="nw"></div>
                                     <div class="crop-h" data-h="n"></div>
                                     <div class="crop-h" data-h="ne"></div>
@@ -457,6 +485,18 @@
                                     <div class="crop-h" data-h="s"></div>
                                     <div class="crop-h" data-h="sw"></div>
                                     <div class="crop-h" data-h="w"></div>
+                                    <!-- Floating Action Bar -->
+                                    <div id="crop-floating-toolbar" class="crop-floating-bar">
+                                        <button id="crop-float-apply" class="crop-float-btn apply"
+                                            title="Apply Crop (Enter)"><i class="fa-solid fa-check"></i> Apply</button>
+                                        <button id="crop-float-reset" class="crop-float-btn"
+                                            title="Reset Selection Box"><i
+                                                class="fa-solid fa-arrows-rotate"></i></button>
+                                        <button id="crop-float-max" class="crop-float-btn" title="Maximize Box"><i
+                                                class="fa-solid fa-expand"></i></button>
+                                        <button id="crop-float-cancel" class="crop-float-btn cancel"
+                                            title="Cancel Crop (Esc)"><i class="fa-solid fa-xmark"></i></button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -767,27 +807,7 @@
     </div>
 
     <!-- Scripts -->
-    <script src="image-tools.js?v=3"></script>
-    <script src="generate-image.js?v=1"></script>
-
-    <!-- Support Dropdown Wiring -->
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const supportBtn = document.getElementById('nav-support-btn');
-            const supportDropdown = document.getElementById('nav-support-dropdown');
-            if (supportBtn && supportDropdown) {
-                supportBtn.addEventListener('click', function (e) {
-                    e.stopPropagation();
-                    supportDropdown.classList.toggle('open');
-                });
-                document.addEventListener('click', function (e) {
-                    if (!supportBtn.contains(e.target)) {
-                        supportDropdown.classList.remove('open');
-                    }
-                });
-            }
-        });
-    </script>
+    <script src="image-tools.js?v=4"></script>
 
 </body>
 

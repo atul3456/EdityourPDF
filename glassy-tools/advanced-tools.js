@@ -1,8 +1,6 @@
 // advanced-tools.js
 // Handles: OCR, Security, Compression, Conversion, Split, Rotate, Watermark, Page Numbers, PDF to Excel
 
-const API_BASE = './api';
-
 document.addEventListener('DOMContentLoaded', () => {
     setupAdvancedTools();
     setupSecurityTools();
@@ -79,17 +77,6 @@ async function handleOCR(file) {
         document.getElementById('ocr-drop-zone').classList.remove('hidden');
         showToast('OCR Failed: ' + e.message, 'error');
     }
-}
-
-// Helper: Generic File Upload
-async function uploadFile(file) {
-    const formData = new FormData();
-    formData.append('file', file);
-    const res = await fetch(`${API_BASE}/upload.php`, { method: 'POST', body: formData });
-    if (!res.ok) throw new Error('Upload failed');
-    const json = await res.json();
-    if (json.error) throw new Error(json.message);
-    return json;
 }
 
 // ========================

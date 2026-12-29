@@ -37,10 +37,25 @@ function setupNavigation() {
     console.log('Setting up navigation...');
 
     // Top & Drawer Navigation Links
-    document.getElementById('nav-pdf-tools').addEventListener('click', (e) => { e.preventDefault(); showView('home'); });
-    document.getElementById('nav-img-editor').addEventListener('click', (e) => { window.location.href = 'image-editor.html'; });
-    document.getElementById('drawer-pdf-tools').addEventListener('click', (e) => { e.preventDefault(); closeMobileDrawer(); showView('home'); });
-    document.getElementById('drawer-img-editor').addEventListener('click', (e) => { closeMobileDrawer(); window.location.href = 'image-editor.html'; });
+    document.getElementById('nav-pdf-tools')?.addEventListener('click', (e) => { e.preventDefault(); showView('home'); });
+    document.getElementById('nav-img-editor')?.addEventListener('click', () => { window.location.href = 'image-editor.html'; });
+    document.getElementById('drawer-pdf-tools')?.addEventListener('click', (e) => { e.preventDefault(); closeMobileDrawer(); showView('home'); });
+    document.getElementById('drawer-img-editor')?.addEventListener('click', () => { closeMobileDrawer(); window.location.href = 'image-editor.html'; });
+
+    // Hamburger / Mobile Drawer
+    const hamburger = document.getElementById('nav-hamburger');
+    const drawer = document.getElementById('nav-drawer');
+    const drawerOverlay = document.getElementById('nav-drawer-overlay');
+    const openMobileDrawer = () => {
+        drawer?.classList.add('open');
+        drawerOverlay?.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    };
+    hamburger?.addEventListener('click', () => {
+        drawer?.classList.contains('open') ? closeMobileDrawer() : openMobileDrawer();
+    });
+    drawerOverlay?.addEventListener('click', closeMobileDrawer);
+    document.getElementById('nav-drawer-close')?.addEventListener('click', closeMobileDrawer);
 
     // Support dropdown toggle
     const supportBtn = document.getElementById('nav-support-btn');
@@ -53,12 +68,12 @@ function setupNavigation() {
         document.addEventListener('click', () => supportDropdown.classList.remove('open'));
     }
 
-    document.getElementById('card-editor').addEventListener('click', () => showView('editor'));
-    document.getElementById('card-merge').addEventListener('click', () => showView('merge'));
-    document.getElementById('card-photo-pdf').addEventListener('click', () => showView('photo-pdf'));
-    document.getElementById('card-pdf-ppt').addEventListener('click', () => showView('pdf-ppt'));
-    document.getElementById('card-pdf-word').addEventListener('click', () => showView('pdf-word'));
-    document.getElementById('card-pdf-writer').addEventListener('click', () => showView('pdf-writer'));
+    document.getElementById('card-editor')?.addEventListener('click', () => showView('editor'));
+    document.getElementById('card-merge')?.addEventListener('click', () => showView('merge'));
+    document.getElementById('card-photo-pdf')?.addEventListener('click', () => showView('photo-pdf'));
+    document.getElementById('card-pdf-ppt')?.addEventListener('click', () => showView('pdf-ppt'));
+    document.getElementById('card-pdf-word')?.addEventListener('click', () => showView('pdf-word'));
+    document.getElementById('card-pdf-writer')?.addEventListener('click', () => showView('pdf-writer'));
 
     // Back Buttons
     document.querySelectorAll('.btn-back-home').forEach(btn => {
@@ -66,11 +81,11 @@ function setupNavigation() {
     });
 
     // Modals
-    document.getElementById('btn-close-modal').addEventListener('click', () => {
-        document.getElementById('success-modal').classList.add('hidden');
+    document.getElementById('btn-close-modal')?.addEventListener('click', () => {
+        document.getElementById('success-modal')?.classList.add('hidden');
         resetAllToolStates();
     });
-    document.getElementById('btn-download-final').addEventListener('click', () => {
+    document.getElementById('btn-download-final')?.addEventListener('click', () => {
         if (finalDownloadBlob) {
             const link = document.createElement('a');
             link.href = window.URL.createObjectURL(finalDownloadBlob.blob);
@@ -80,16 +95,26 @@ function setupNavigation() {
     });
 
     // Editor Upload
-    pdfDropZone.addEventListener('click', () => pdfUploadInput.click());
-    pdfDropZone.addEventListener('dragover', (e) => e.preventDefault());
-    pdfDropZone.addEventListener('drop', (e) => { e.preventDefault(); handleFiles(e.dataTransfer.files, false); });
-    pdfUploadInput.addEventListener('change', (e) => handleFiles(e.target.files, false));
+    if (pdfDropZone && pdfUploadInput) {
+        pdfDropZone.addEventListener('click', () => pdfUploadInput.click());
+        pdfDropZone.addEventListener('dragover', (e) => e.preventDefault());
+        pdfDropZone.addEventListener('drop', (e) => { e.preventDefault(); handleFiles(e.dataTransfer.files, false); });
+        pdfUploadInput.addEventListener('change', (e) => handleFiles(e.target.files, false));
+    }
 
     // Merge Upload
-    mergeDropZone.addEventListener('click', () => mergeUploadInput.click());
-    mergeDropZone.addEventListener('dragover', (e) => e.preventDefault());
-    mergeDropZone.addEventListener('drop', (e) => { e.preventDefault(); handleFiles(e.dataTransfer.files, true); });
-    mergeUploadInput.addEventListener('change', (e) => handleFiles(e.target.files, true));
+    if (mergeDropZone && mergeUploadInput) {
+        mergeDropZone.addEventListener('click', () => mergeUploadInput.click());
+        mergeDropZone.addEventListener('dragover', (e) => e.preventDefault());
+        mergeDropZone.addEventListener('drop', (e) => { e.preventDefault(); handleFiles(e.dataTransfer.files, true); });
+        mergeUploadInput.addEventListener('change', (e) => handleFiles(e.target.files, true));
+    }
+
+    // Deep-link support (e.g. index.html?tool=merge)
+    const toolParam = new URLSearchParams(window.location.search).get('tool');
+    if (toolParam) {
+        showView(toolParam);
+    }
 }
 
 function closeMobileDrawer() {
@@ -132,7 +157,6 @@ function showView(view) {
     else if (view === 'compress') target = document.getElementById('compress-section');
     else if (view === 'convert') target = document.getElementById('convert-section');
     else if (view === 'summarize') target = document.getElementById('summarize-section');
-    else if (view === 'voice') target = document.getElementById('voice-section');
     else if (view === 'pdf-ppt') target = document.getElementById('pdf-ppt-section');
     else if (view === 'pdf-word') target = document.getElementById('pdf-word-section');
     else if (view === 'pdf-writer') target = document.getElementById('pdf-writer-section');
@@ -455,8 +479,6 @@ function handleOverlayInteraction(e, overlay) {
     else if (currentTool === 'whiteout') startDrawingBox(e, overlay, 'whiteout-element');
     else if (currentTool === 'crop') initCropBox(overlay);
 }
-// Keep old name as alias for backwards compat
-function handleOverlayMouseDown(e, overlay) { handleOverlayInteraction(e, overlay); }
 
 function refreshOverlays() { document.querySelectorAll('.interaction-layer').forEach(o => { if (currentTool !== 'crop') { const c = o.querySelector('.crop-box'); if (c) c.remove(); } }); updateCursor(); }
 function updateCursor() { document.querySelectorAll('.interaction-layer').forEach(e => e.className = `interaction-layer ${currentTool}-tool`); }
@@ -840,20 +862,8 @@ function resetAllToolStates() {
     const secPwd = document.getElementById('sec-password'); if (secPwd) secPwd.value = '';
 }
 
-// --- AI & Voice ---
-const aiSidebar = document.getElementById('ai-sidebar');
-const aiContent = document.getElementById('ai-content-area');
-let fullPdfText = '';
-
+// --- Feedback, Tool Cards & UI Polish ---
 document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('card-summarize').addEventListener('click', () => showView('summarize'));
-    document.getElementById('close-sidebar').addEventListener('click', () => aiSidebar.classList.add('hidden'));
-    const sumU = document.getElementById('summarize-upload-input');
-    const sumD = document.getElementById('summarize-drop-zone');
-    sumD.addEventListener('click', () => sumU.click());
-    sumD.addEventListener('drop', (e) => { e.preventDefault(); handleSummarize(e.dataTransfer.files[0]) });
-    sumD.addEventListener('dragover', (e) => e.preventDefault());
-    sumU.addEventListener('change', (e) => handleSummarize(e.target.files[0]));
     const newCards = { 'card-reorder': 'reorder', 'card-pdf-text': 'pdf-text', 'card-metadata': 'metadata' };
     Object.entries(newCards).forEach(([id, view]) => { const el = document.getElementById(id); if (el) el.addEventListener('click', () => showView(view)); });
     animateCardsEntrance();
@@ -872,51 +882,45 @@ document.addEventListener('DOMContentLoaded', () => {
         zone.addEventListener('dragleave', () => { zone.classList.remove('drag-over'); });
         zone.addEventListener('drop', () => { zone.classList.remove('drag-over'); });
     });
+
+    // Feedback form (index.html modal)
+    document.getElementById('btn-send-feedback')?.addEventListener('click', async () => {
+        const btn = document.getElementById('btn-send-feedback');
+        const msg = document.getElementById('feedback-message')?.value?.trim();
+        const name = document.getElementById('feedback-name')?.value?.trim() || 'Anonymous';
+        const rating = document.querySelectorAll('.star-rating .star.active').length || 0;
+        if (!msg) { showToast('Please fill your feedback.', 'error'); return; }
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
+        try {
+            const res = await fetch('https://formspree.io/f/mbdzjdyw', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify({ name, rating: rating + ' Stars', message: msg })
+            });
+            if (res.ok) {
+                showToast('Thank you for your feedback! 🙏', 'success');
+                document.getElementById('feedback-message').value = '';
+                document.getElementById('feedback-name').value = '';
+                document.querySelectorAll('.star-rating .star').forEach(s => s.classList.remove('active'));
+            } else {
+                showToast('Error sending feedback. Please try again.', 'error');
+            }
+        } catch (err) {
+            showToast('Network error while sending feedback.', 'error');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send Feedback';
+        }
+    });
+
+    document.querySelectorAll('.star-rating .star').forEach((star, idx, arr) => {
+        star.addEventListener('click', () => {
+            arr.forEach((s, i) => s.classList.toggle('active', i <= idx));
+        });
+    });
 });
 
-async function extractTextFromPdf(file) {
-    const arrayBuffer = await file.arrayBuffer();
-    const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
-    let text = '';
-    for (let i = 1; i <= pdf.numPages; i++) { const page = await pdf.getPage(i); const content = await page.getTextContent(); text += content.items.map(item => item.str).join(' ') + '\n\n'; }
-    return text;
-}
-async function handleSummarize(file) {
-    if (!file || file.type !== 'application/pdf') return showToast('Please upload a PDF file.', 'warning');
-    if (!CONFIG || !CONFIG.GEMINI_API_KEY || CONFIG.GEMINI_API_KEY.includes('YOUR_GEMINI')) { showToast('Please configure your Gemini API Key in config.js first!', 'warning'); return; }
-    showProgress('Extracting Text & Generating Summary...');
-    try {
-        const text = await extractTextFromPdf(file);
-        const summary = await callGeminiAPI(text);
-        hideProgress(); aiContent.innerHTML = marked.parse(summary); aiSidebar.classList.remove('hidden');
-    } catch (e) { console.error('Summarization Error:', e); hideProgress(); showToast('Summarization failed: ' + e.message, 'error'); }
-}
-async function getBestAvailableModel() {
-    try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${CONFIG.GEMINI_API_KEY}`;
-        const response = await fetch(url); const data = await response.json();
-        if (data.error) throw new Error(data.error.message);
-        if (!data.models) throw new Error('No models found.');
-        const validModels = data.models.filter(m => m.supportedGenerationMethods && m.supportedGenerationMethods.includes('generateContent'));
-        if (validModels.length === 0) throw new Error('No text-generation models available.');
-        const flash = validModels.find(m => m.name.includes('flash'));
-        if (flash) return flash.name;
-        const pro = validModels.find(m => m.name.includes('pro'));
-        if (pro) return pro.name;
-        return validModels[0].name;
-    } catch (e) { console.error('Error listing models:', e); return 'gemini-1.5-flash'; }
-}
-async function callGeminiAPI(text) {
-    const modelName = await getBestAvailableModel();
-    const cleanName = modelName.startsWith('models/') ? modelName.split('/')[1] : modelName;
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${cleanName}:generateContent?key=${CONFIG.GEMINI_API_KEY}`;
-    const data = { contents: [{ parts: [{ text: `Summarize this PDF document in a detailed, structured markdown format:\n\n${text}` }] }] };
-    const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-    const json = await response.json();
-    if (json.error) throw new Error(json.error.message);
-    if (!json.candidates || !json.candidates[0].content) throw new Error('Invalid response');
-    return json.candidates[0].content.parts[0].text;
-}
 function animateCardsEntrance() {
     const cards = document.querySelectorAll('.tool-card.large');
     cards.forEach((card, i) => { card.classList.remove('card-animate'); void card.offsetWidth; card.style.animationDelay = (i * 0.06) + 's'; card.classList.add('card-animate'); });
