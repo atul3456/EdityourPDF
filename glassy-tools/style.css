@@ -1,3 +1,7 @@
+html {
+    scroll-behavior: smooth;
+}
+
 :root {
     --glass-bg: rgba(255, 255, 255, 0.1);
     --glass-border: rgba(255, 255, 255, 0.2);
@@ -201,7 +205,7 @@
     border-radius: 50%;
     border: 2px solid transparent;
     cursor: pointer;
-    transition: transform 0.2s ease, border-color 0.2s ease;
+    transition: transform 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, border-color 0.2s ease, border-color 0.2s ease, right 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .theme-dot[data-theme="ocean"] { background: linear-gradient(135deg, #1cb5e0, #000046); }
@@ -378,7 +382,7 @@ body {
     /* Darker background for contrast */
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 20px;
-    transition: all 0.3s ease;
+    transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, right 0.3s ease, box-shadow 0.3s ease;
     cursor: pointer;
 }
 
@@ -498,7 +502,7 @@ body {
     display: flex;
     justify-content: center;
     transform-origin: top center;
-    transition: transform 0.2s ease;
+    transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, right 0.2s ease, box-shadow 0.2s ease;
     overflow: auto;
     padding: 20px;
 }
@@ -542,7 +546,7 @@ body {
     padding: 4rem 2rem;
     text-align: center;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, right 0.3s ease, box-shadow 0.3s ease;
 }
 
 .upload-zone:hover {
@@ -574,7 +578,7 @@ body {
     font-family: var(--font-body);
     font-weight: 600;
     font-size: 1rem;
-    transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, right 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -787,7 +791,7 @@ body {
 .page-wrapper {
     position: relative;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, right 0.2s ease, box-shadow 0.2s ease, box-shadow 0.2s ease, box-shadow 0.2s ease;
     border-radius: 4px;
 }
 
@@ -1019,8 +1023,8 @@ body {
     box-shadow: 0 15px 50px rgba(0, 0, 0, 0.6);
     background: rgba(5, 5, 10, 0.95) !important;
     border: 1px solid rgba(255, 255, 255, 0.15);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border-radius: 16px;
 }
 
@@ -1049,7 +1053,7 @@ body {
     padding: 10px 18px;
     border-radius: 10px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, right 0.2s ease, box-shadow 0.2s ease;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1185,7 +1189,7 @@ input[type="range"] {
 
 .glass-panel {
     background: gray;
-    backdrop-filter: blur(16px);
+    backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.2);
     box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
     border-radius: 20px;
@@ -1274,11 +1278,11 @@ input[type="range"] {
     width: 400px;
     height: 100vh;
     background: rgba(15, 12, 41, 0.95);
-    backdrop-filter: blur(20px);
+    backdrop-filter: blur(10px);
     box-shadow: -10px 0 30px rgba(0, 0, 0, 0.5);
     z-index: 1500;
     transform: translateX(0);
-    transition: transform 0.3s ease-in-out;
+    transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out, background-color 0.3s ease-in-out, border-color 0.3s ease-in-out, right 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
     display: flex;
     flex-direction: column;
     border-left: 1px solid rgba(255, 255, 255, 0.1);
@@ -1627,14 +1631,14 @@ input[type="range"] {
     gap: 10px;
     padding: 12px 20px;
     border-radius: 12px;
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     color: white;
     font-size: 0.9rem;
     font-family: 'Outfit', sans-serif;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
     transform: translateX(120%);
-    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.4s cubic-bezier(0.4, 0, 0.2, 1), right 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     pointer-events: auto;
     max-width: 400px;
 }
@@ -1809,7 +1813,7 @@ input[type="range"] {
     border-radius: 12px;
     color: rgba(255, 255, 255, 0.7);
     font-family: 'Outfit', sans-serif;
-    transition: all 0.3s;
+    transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, right 0.3s ease, box-shadow 0.3s ease;
 }
 
 .rotate-option input[type="radio"]:checked+.rotate-btn {
@@ -1891,6 +1895,16 @@ input[type="range"] {
    ============================== */
 .tool-card.large {
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        box-shadow 0.3s ease,
+        border-color 0.3s ease, opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        box-shadow 0.3s ease,
+        border-color 0.3s ease, background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        box-shadow 0.3s ease,
+        border-color 0.3s ease, border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        box-shadow 0.3s ease,
+        border-color 0.3s ease, right 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        box-shadow 0.3s ease,
+        border-color 0.3s ease, box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
         box-shadow 0.3s ease,
         border-color 0.3s ease;
 }
@@ -2093,7 +2107,7 @@ input[type="range"]::-webkit-slider-thumb {
     border-radius: 12px;
     padding: 8px;
     cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), right 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     text-align: center;
     user-select: none;
 }
@@ -2170,8 +2184,8 @@ input[type="range"]::-webkit-slider-thumb {
 .editor-sidebar {
     width: 72px;
     background: rgba(15, 12, 41, 0.95);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border-right: 1px solid rgba(255, 255, 255, 0.08);
     display: flex;
     flex-direction: column;
@@ -2214,7 +2228,7 @@ input[type="range"]::-webkit-slider-thumb {
     justify-content: center;
     cursor: pointer;
     margin-bottom: 8px;
-    transition: all 0.3s;
+    transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, right 0.3s ease, box-shadow 0.3s ease;
     font-size: 0.8rem;
     flex-shrink: 0;
 }
@@ -2241,7 +2255,7 @@ input[type="range"]::-webkit-slider-thumb {
     justify-content: center;
     cursor: pointer;
     font-size: 0.85rem;
-    transition: all 0.25s;
+    transition: transform 0.25s ease, opacity 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, right 0.25s ease, box-shadow 0.25s ease;
     box-shadow: 0 4px 16px rgba(99, 102, 241, 0.2);
 }
 
@@ -2272,7 +2286,7 @@ input[type="range"]::-webkit-slider-thumb {
     cursor: pointer;
     font-family: 'Outfit', sans-serif;
     font-size: 0.65rem;
-    transition: all 0.25s;
+    transition: transform 0.25s ease, opacity 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, right 0.25s ease, box-shadow 0.25s ease;
     width: 100%;
 }
 
@@ -2421,8 +2435,8 @@ input[type="range"]::-webkit-slider-thumb {
         right: 0;
         z-index: 200;
         background: rgba(15, 12, 41, 0.92);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
         padding: 12px 20px;
         display: flex;
         align-items: center;
@@ -2839,7 +2853,7 @@ input[type="range"]::-webkit-slider-thumb {
         z-index: 300;
         width: 64px;
         transform: translateX(-100%);
-        transition: transform 0.3s;
+        transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, right 0.3s ease, box-shadow 0.3s ease;
     }
 
     .editor-sidebar:not(.collapsed) {
@@ -2875,8 +2889,8 @@ input[type="range"]::-webkit-slider-thumb {
     right: 0;
     z-index: 9990;
     background: rgba(5, 5, 20, 0.85);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
 }
@@ -2994,8 +3008,8 @@ input[type="range"]::-webkit-slider-thumb {
     top: calc(100% + 8px);
     right: 0;
     background: rgba(10, 10, 30, 0.95);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: 12px;
     padding: 8px;
@@ -3050,7 +3064,7 @@ input[type="range"]::-webkit-slider-thumb {
     height: 2px;
     background: #fff;
     border-radius: 2px;
-    transition: all 0.3s ease;
+    transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease, border-color 0.3s ease, right 0.3s ease, box-shadow 0.3s ease;
 }
 
 /* --- Mobile Drawer --- */
@@ -3074,8 +3088,8 @@ input[type="range"]::-webkit-slider-thumb {
     width: 280px;
     height: 100vh;
     background: rgba(8, 8, 25, 0.98);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border-left: 1px solid rgba(255, 255, 255, 0.12);
     z-index: 9996;
     transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -3182,7 +3196,7 @@ input[type="range"]::-webkit-slider-thumb {
     color: #fff;
     font-size: 1.1rem;
     text-decoration: none;
-    transition: all 0.2s ease;
+    transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, right 0.2s ease, box-shadow 0.2s ease;
 }
 
 .social-chip:hover {
@@ -3403,7 +3417,7 @@ input[type="range"]::-webkit-slider-thumb {
     font-size: 0.95rem;
     font-weight: 600;
     font-family: 'Poppins', sans-serif;
-    transition: all 0.2s ease;
+    transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, right 0.2s ease, box-shadow 0.2s ease;
     min-width: 200px;
     justify-content: center;
 }
@@ -3640,7 +3654,7 @@ input[type="range"]::-webkit-slider-thumb {
     z-index: 14;
     transform: translate(-50%, -50%);
     box-shadow: 0 0 6px rgba(0, 0, 0, 0.6);
-    transition: transform 0.15s ease, background 0.15s ease;
+    transition: transform 0.15s ease, background 0.15s ease, opacity 0.15s ease, background 0.15s ease, background-color 0.15s ease, background 0.15s ease, border-color 0.15s ease, background 0.15s ease, right 0.15s ease, background 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
 
 /* Invisible pseudo-element for 30px touch/click target area */
@@ -3745,7 +3759,7 @@ input[type="range"]::-webkit-slider-thumb {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    transition: all 0.2s ease;
+    transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, right 0.2s ease, box-shadow 0.2s ease;
 }
 
 .crop-float-btn:hover {
@@ -3821,8 +3835,8 @@ input[type="range"]::-webkit-slider-thumb {
         justify-content: space-around;
         align-items: center;
         background: rgba(15, 23, 42, 0.9);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
         border-top: 1px solid rgba(255, 255, 255, 0.1);
         border-radius: 16px 16px 0 0;
         padding: 10px 8px;
@@ -3896,8 +3910,8 @@ input[type="range"]::-webkit-slider-thumb {
         width: 90%;
         max-width: 400px;
         background: rgba(20, 25, 45, 0.95);
-        backdrop-filter: blur(20px);
-        -webkit-backdrop-filter: blur(20px);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
         border: 1px solid rgba(255, 255, 255, 0.15);
         border-radius: 20px;
         padding: 20px;
@@ -3905,7 +3919,7 @@ input[type="range"]::-webkit-slider-thumb {
         box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
         opacity: 0;
         pointer-events: none;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), right 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     .mobile-more-menu.show {
@@ -4008,5 +4022,12 @@ input[type="range"]::-webkit-slider-thumb {
         color: #6366f1;
         border: 1.5px solid rgba(99, 102, 241, 0.5);
         background: rgba(99, 102, 241, 0.1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
     }
 }
