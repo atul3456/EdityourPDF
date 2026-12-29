@@ -1390,7 +1390,6 @@ document.addEventListener('DOMContentLoaded', () => {
         'img-card-convert': 'img-convert-section',
         'img-card-watermark': 'img-watermark-section',
         'img-card-rotate': 'img-rotate-section',
-        'img-card-removebg': 'img-removebg-section',
         'img-card-addtext': 'img-addtext-section',
     };
     Object.entries(imgRoutes).forEach(([cardId, sectionId]) => {

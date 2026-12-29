@@ -48,61 +48,39 @@ body {
 .mesh-2,
 .mesh-3 {
     position: absolute;
-    filter: blur(80px);
-    opacity: 0.6;
-    will-change: transform;
-    transform: translateZ(0);
-    animation: float 10s infinite ease-in-out;
+    opacity: 0.7;
+    pointer-events: none;
+    border-radius: 50%;
 }
 
 .mesh-1 {
-    width: 600px;
-    height: 600px;
-    background: #2a2b35;
-    top: -100px;
-    left: -100px;
-    border-radius: 50%;
+    width: 720px;
+    height: 720px;
+    background: radial-gradient(circle, rgba(42, 43, 53, 0.85) 0%, rgba(42, 43, 53, 0) 70%);
+    top: -160px;
+    left: -160px;
 }
 
 .mesh-2 {
-    width: 500px;
-    height: 500px;
-    background: #14b783;
-    bottom: -100px;
-    right: -50px;
-    border-radius: 50%;
-    animation-delay: 2s;
+    width: 650px;
+    height: 650px;
+    background: radial-gradient(circle, rgba(20, 183, 131, 0.7) 0%, rgba(20, 183, 131, 0) 70%);
+    bottom: -160px;
+    right: -120px;
 }
 
 .mesh-3 {
-    width: 300px;
-    height: 300px;
-    background: #c34213;
-    top: 40%;
-    left: 40%;
-    border-radius: 50%;
-    animation-delay: 4s;
-}
-
-@keyframes float {
-    0% {
-        transform: translate(0, 0);
-    }
-
-    50% {
-        transform: translate(30px, 50px) scale(1.1);
-    }
-
-    100% {
-        transform: translate(0, 0);
-    }
+    width: 480px;
+    height: 480px;
+    background: radial-gradient(circle, rgba(195, 66, 19, 0.65) 0%, rgba(195, 66, 19, 0) 70%);
+    top: 35%;
+    left: 35%;
 }
 
 .app-container {
     display: flex;
     min-height: 100vh;
     width: 100vw;
-    backdrop-filter: blur(5px);
     flex-direction: column;
 }
 
@@ -359,11 +337,10 @@ body {
     font-family: var(--font-body);
     font-weight: 600;
     font-size: 1rem;
-    transition: all 0.3s ease;
+    transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    backdrop-filter: blur(5px);
     background: rgba(255, 255, 255, 0.1);
     color: #fff;
     border: 1px solid rgba(255, 255, 255, 0.2);
