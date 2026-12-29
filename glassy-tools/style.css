@@ -263,6 +263,68 @@ body[data-theme="midnight"] .background-mesh {
     margin: 8px 0;
 }
 
+/* --- Free & Private Trust Strip + Install App --- */
+.trust-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px 16px;
+    margin: 6px auto 4px;
+    padding: 8px 16px;
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.88);
+    max-width: 960px;
+}
+
+.trust-strip span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    opacity: 0.9;
+}
+
+.trust-strip i {
+    color: #00e5ff;
+}
+
+.install-pwa-btn {
+    background: var(--accent-gradient);
+    border-color: transparent;
+    font-weight: 600;
+}
+
+/* --- Pin / Favorite Star on Tool Cards --- */
+.pin-star-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(0, 0, 0, 0.25);
+    color: rgba(255, 255, 255, 0.45);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    transition: transform 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+    z-index: 2;
+}
+
+.pin-star-btn:hover {
+    color: #fde047;
+    transform: scale(1.1);
+}
+
+.pin-star-btn.pinned {
+    color: #facc15;
+    background: rgba(250, 204, 21, 0.18);
+    border-color: rgba(250, 204, 21, 0.45);
+}
+
 body {
     font-family: var(--font-body);
     color: var(--text-main);

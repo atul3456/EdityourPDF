@@ -84,7 +84,7 @@
     <!-- Markdown Parser -->
     <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script defer src="config.js"></script>
-    <link rel="stylesheet" href="style.css?v=11">
+    <link rel="stylesheet" href="style.css?v=12">
 </head>
 
 <body>
@@ -206,6 +206,15 @@
 
             <!-- HOME DASHBOARD -->
             <section id="home-dashboard" class="glass-content full-width flex-center">
+                <div class="trust-strip">
+                    <span><i class="fa-solid fa-lock"></i> 100% Private</span>
+                    <span><i class="fa-solid fa-infinity"></i> Free Forever</span>
+                    <span><i class="fa-solid fa-user-slash"></i> No Sign-Up</span>
+                    <span><i class="fa-solid fa-wifi"></i> Works Offline</span>
+                    <button type="button" id="btn-install-pwa" class="chip-action-btn install-pwa-btn hidden">
+                        <i class="fa-solid fa-download"></i> Install App
+                    </button>
+                </div>
                 <div class="tools-toolbar">
                     <div class="tool-search-wrap">
                         <i class="fa-solid fa-magnifying-glass"></i>
@@ -1352,6 +1361,9 @@
                 <button id="btn-share-final" class="glass-btn secondary">
                     <i class="fa-solid fa-share-nodes"></i> Share
                 </button>
+                <button id="btn-copy-final" class="glass-btn secondary hidden">
+                    <i class="fa-solid fa-copy"></i> Copy Text
+                </button>
                 <button id="btn-close-modal" class="glass-btn secondary">Close</button>
             </div>
             <div id="next-action-row" class="next-action-row hidden">
@@ -1546,7 +1558,7 @@
 
     <!-- Scripts -->
     <script src="advanced-tools.js?v=8"></script>
-    <script src="pdf-manager.js?v=12"></script>
+    <script src="pdf-manager.js?v=13"></script>
 
     <!-- Rotate radio sync & PWA registration -->
     <script>

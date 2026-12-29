@@ -899,6 +899,11 @@ function showSuccess(b, n, extraInfo) {
         const isPdf = b && (b.type === 'application/pdf' || (n && n.toLowerCase().endsWith('.pdf')));
         nextRow.classList.toggle('hidden', !isPdf);
     }
+    const copyBtn = document.getElementById('btn-copy-final');
+    if (copyBtn) {
+        const isText = /\.(txt|md|csv|json)$/i.test(n || '') || (b && b.type && b.type.startsWith('text/'));
+        copyBtn.classList.toggle('hidden', !isText);
+    }
     document.getElementById('success-modal').classList.remove('hidden');
 }
 function showToast(message, type = 'info') {
@@ -1010,6 +1015,69 @@ document.addEventListener('DOMContentLoaded', () => {
             filterTools();
         });
     });
+
+    document.getElementById('btn-copy-final')?.addEventListener('click', async () => {
+        if (!finalDownloadBlob) return;
+        try {
+            const text = await finalDownloadBlob.blob.text();
+            await navigator.clipboard.writeText(text);
+            showToast('Text copied to clipboard!', 'success');
+        } catch (err) {
+            showToast('Could not copy text automatically.', 'warning');
+        }
+    });
+
+    // --- PWA Install Prompt ---
+    let deferredInstallPrompt = null;
+    const installBtn = document.getElementById('btn-install-pwa');
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        installBtn?.classList.remove('hidden');
+    });
+    installBtn?.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        installBtn.classList.add('hidden');
+    });
+
+    // --- Pin / Favorite Tools (★ saved in localStorage) ---
+    const PIN_KEY = 'edityourpdf-pinned-tools';
+    let pinnedTools = [];
+    try { pinnedTools = JSON.parse(localStorage.getItem(PIN_KEY) || '[]'); } catch (e) {}
+
+    function applyPinOrder() {
+        toolCards.forEach(card => {
+            const isPinned = pinnedTools.includes(card.id);
+            card.style.order = isPinned ? '-1' : '0';
+            const star = card.querySelector('.pin-star-btn');
+            if (star) {
+                star.classList.toggle('pinned', isPinned);
+                star.title = isPinned ? 'Unpin tool' : 'Pin to top';
+            }
+        });
+    }
+
+    toolCards.forEach(card => {
+        if (!card.id || card.querySelector('.pin-star-btn')) return;
+        card.style.position = card.style.position || 'relative';
+        const star = document.createElement('button');
+        star.type = 'button';
+        star.className = 'pin-star-btn';
+        star.setAttribute('aria-label', 'Pin tool');
+        star.innerHTML = '<i class="fa-solid fa-star"></i>';
+        star.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (pinnedTools.includes(card.id)) pinnedTools = pinnedTools.filter(id => id !== card.id);
+            else pinnedTools.push(card.id);
+            try { localStorage.setItem(PIN_KEY, JSON.stringify(pinnedTools)); } catch (err) {}
+            applyPinOrder();
+        });
+        card.appendChild(star);
+    });
+    applyPinOrder();
 
     // --- PDF Compress Quick Size Presets ---
     document.querySelectorAll('[data-pdf-comp-val]').forEach(btn => {
