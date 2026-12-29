@@ -4031,3 +4031,56 @@ input[type="range"]::-webkit-slider-thumb {
         transition-duration: 0.01ms !important;
     }
 }
+
+/* --- Mobile Polish for New UX Controls --- */
+html, body, .app-container {
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 600px) {
+    .theme-pills-floating {
+        bottom: 84px;
+        right: 12px;
+        padding: 4px 8px;
+    }
+
+    .tools-toolbar {
+        padding: 0 12px;
+        gap: 10px;
+    }
+
+    .tool-search-wrap input {
+        font-size: 16px; /* Prevents iOS auto-zoom on focus */
+        padding: 10px 4px;
+    }
+
+    .category-tabs {
+        width: 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        justify-content: flex-start;
+        padding-bottom: 4px;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    .category-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .cat-tab {
+        flex-shrink: 0;
+        padding: 6px 14px;
+        font-size: 0.82rem;
+    }
+
+    .quick-open-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .preset-chips-row .chip-action-btn {
+        padding: 7px 11px;
+        font-size: 0.8rem;
+    }
+}
