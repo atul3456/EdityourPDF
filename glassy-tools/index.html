@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="keywords" content="free pdf editor, pdf tools, merge pdf, split pdf, compress pdf, client side pdf editor, privacy pdf editor, pdf to word, pdf ocr">
     <meta name="author" content="Atul">
+    <meta name="theme-color" content="#1cb5e0">
+    <link rel="manifest" href="manifest.json">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://atul3456.github.io/EdityourPDF/glassy-tools/index.html">
     <title>EdityourPDF - Free Online PDF & Image Tools (100% Private)</title>
@@ -81,7 +83,7 @@
     <!-- Markdown Parser -->
     <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script defer src="config.js"></script>
-    <link rel="stylesheet" href="style.css?v=7">
+    <link rel="stylesheet" href="style.css?v=8">
 </head>
 
 <body>
@@ -203,139 +205,155 @@
 
             <!-- HOME DASHBOARD -->
             <section id="home-dashboard" class="glass-content full-width flex-center">
+                <div class="tools-toolbar">
+                    <div class="tool-search-wrap">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="tool-search-input" placeholder="Search 25+ PDF tools (e.g. compress, merge, word)..." autocomplete="off">
+                        <button type="button" id="tool-search-clear" class="search-clear-btn hidden" aria-label="Clear search">✕</button>
+                    </div>
+                    <div class="category-tabs" id="category-tabs">
+                        <button type="button" class="cat-tab active" data-cat="all">All</button>
+                        <button type="button" class="cat-tab" data-cat="edit">Edit</button>
+                        <button type="button" class="cat-tab" data-cat="convert">Convert</button>
+                        <button type="button" class="cat-tab" data-cat="organize">Organize</button>
+                        <button type="button" class="cat-tab" data-cat="security">Security</button>
+                        <button type="button" class="cat-tab" data-cat="ai">AI & OCR</button>
+                    </div>
+                </div>
+                <p id="no-tools-found" class="hidden" style="color:var(--text-muted);margin:30px 0;">No matching tools found.</p>
                 <div class="home-grid" style="flex-wrap: wrap; justify-content: center;">
                     <!-- Row 1: Core Tools -->
-                    <div class="tool-card large" id="card-editor">
+                    <div class="tool-card large" id="card-editor" data-category="edit">
                         <i class="fa-solid fa-pen-to-square icon-large"></i>
                         <h2>PDF Editor</h2>
                         <p>Edit text, image, crop.</p>
                     </div>
-                    <div class="tool-card large" id="card-merge">
+                    <div class="tool-card large" id="card-merge" data-category="organize">
                         <i class="fa-solid fa-layer-group icon-large"></i>
                         <h2>Merge PDFs</h2>
                         <p>Combine multiple files.</p>
                     </div>
-                    <div class="tool-card large" id="card-split">
+                    <div class="tool-card large" id="card-split" data-category="organize">
                         <i class="fa-solid fa-scissors icon-large"></i>
                         <h2>Split PDF</h2>
                         <p>Extract or split pages.</p>
                     </div>
-                    <div class="tool-card large" id="card-compress">
+                    <div class="tool-card large" id="card-compress" data-category="organize">
                         <i class="fa-solid fa-file-zipper icon-large"></i>
                         <h2>Compress PDF</h2>
                         <p>Optimize file size.</p>
                     </div>
 
                     <!-- Row 2: Convert Tools -->
-                    <div class="tool-card large" id="card-convert">
+                    <div class="tool-card large" id="card-convert" data-category="convert">
                         <i class="fa-solid fa-arrow-right-arrow-left icon-large"></i>
                         <h2>Convert Files</h2>
                         <p>PDF ↔ IMG</p>
                     </div>
-                    <div class="tool-card large" id="card-photo-pdf">
+                    <div class="tool-card large" id="card-photo-pdf" data-category="convert">
                         <i class="fa-solid fa-images icon-large"></i>
                         <h2>Photo to PDF</h2>
                         <p>Images → PDF.</p>
                     </div>
-                    <div class="tool-card large" id="card-pdf-ppt">
+                    <div class="tool-card large" id="card-pdf-ppt" data-category="convert">
                         <i class="fa-solid fa-file-powerpoint icon-large"></i>
                         <h2>PDF to PPT</h2>
                         <p>PDF → PowerPoint.</p>
                     </div>
-                    <div class="tool-card large" id="card-pdf-word">
+                    <div class="tool-card large" id="card-pdf-word" data-category="convert">
                         <i class="fa-solid fa-file-word icon-large"></i>
                         <h2>PDF to Word</h2>
                         <p>PDF → DOCX.</p>
                     </div>
 
                     <!-- Row 3: Utility Tools -->
-                    <div class="tool-card large" id="card-rotate">
+                    <div class="tool-card large" id="card-rotate" data-category="organize">
                         <i class="fa-solid fa-rotate icon-large"></i>
                         <h2>Rotate PDF</h2>
                         <p>Rotate pages.</p>
                     </div>
-                    <div class="tool-card large" id="card-watermark">
+                    <div class="tool-card large" id="card-watermark" data-category="edit">
                         <i class="fa-solid fa-droplet icon-large"></i>
                         <h2>Watermark</h2>
                         <p>Add text watermark.</p>
                     </div>
-                    <div class="tool-card large" id="card-pagenums">
+                    <div class="tool-card large" id="card-pagenums" data-category="edit">
                         <i class="fa-solid fa-list-ol icon-large"></i>
                         <h2>Page Numbers</h2>
                         <p>Number your pages.</p>
                     </div>
-                    <div class="tool-card large" id="card-security">
+                    <div class="tool-card large" id="card-security" data-category="security">
                         <i class="fa-solid fa-shield-halved icon-large"></i>
                         <h2>PDF Security</h2>
                         <p>Protect & Unlock.</p>
                     </div>
 
                     <!-- Row 4: AI & Advanced -->
-                    <div class="tool-card large" id="card-ocr">
+                    <div class="tool-card large" id="card-ocr" data-category="ai">
                         <i class="fa-solid fa-eye icon-large"></i>
                         <h2>OCR PDF</h2>
                         <p>Make text searchable.</p>
                     </div>
-                    <div class="tool-card large" id="card-summarize">
+                    <div class="tool-card large" id="card-summarize" data-category="ai">
                         <i class="fa-solid fa-wand-magic-sparkles icon-large"></i>
                         <h2>Summarize PDF</h2>
                         <p>AI summary (Gemini).</p>
                     </div>
-                    <div class="tool-card large" id="card-pdf-excel">
+                    <div class="tool-card large" id="card-pdf-excel" data-category="convert">
                         <i class="fa-solid fa-file-excel icon-large"></i>
                         <h2>PDF to Excel</h2>
                         <p>Extract tables to CSV.</p>
                     </div>
-                    <div class="tool-card large" id="card-pdf-writer">
+                    <div class="tool-card large" id="card-pdf-writer" data-category="convert">
                         <i class="fa-solid fa-file-lines icon-large"></i>
                         <h2>PDF to Writer</h2>
                         <p>PDF → ODT/DOC.</p>
                     </div>
 
                     <!-- Row 5: New Tools -->
-                    <div class="tool-card large" id="card-reorder">
+                    <div class="tool-card large" id="card-reorder" data-category="organize">
                         <i class="fa-solid fa-arrows-up-down-left-right icon-large"></i>
                         <h2>Reorder Pages</h2>
                         <p>Drag & drop to reorder.</p>
                     </div>
-                    <div class="tool-card large" id="card-pdf-text">
+                    <div class="tool-card large" id="card-pdf-text" data-category="convert">
                         <i class="fa-solid fa-file-alt icon-large"></i>
                         <h2>PDF to Text</h2>
                         <p>Extract plain text.</p>
                     </div>
-                    <div class="tool-card large" id="card-metadata">
+                    <div class="tool-card large" id="card-metadata" data-category="security">
                         <i class="fa-solid fa-circle-info icon-large"></i>
                         <h2>PDF Metadata</h2>
                         <p>View file properties.</p>
                     </div>
 
                     <!-- Row 6: New Premium Tools -->
-                    <div class="tool-card large" id="card-redact">
+                    <div class="tool-card large" id="card-redact" data-category="security">
                         <i class="fa-solid fa-marker icon-large"></i>
                         <h2>Redact PDF</h2>
                         <p>Black out sensitive info.</p>
                     </div>
-                    <div class="tool-card large" id="card-compare">
+                    <div class="tool-card large" id="card-compare" data-category="security">
                         <i class="fa-solid fa-code-compare icon-large"></i>
                         <h2>Compare PDFs</h2>
                         <p>Visual side-by-side diff.</p>
                     </div>
-                    <div class="tool-card large" id="card-pdf-markdown">
+                    <div class="tool-card large" id="card-pdf-markdown" data-category="convert">
                         <i class="fa-brands fa-markdown icon-large"></i>
                         <h2>PDF to Markdown</h2>
                         <p>Extract formatted .md text.</p>
                     </div>
-                    <div class="tool-card large" id="card-form-filler">
+                    <div class="tool-card large" id="card-form-filler" data-category="edit">
                         <i class="fa-solid fa-pen-clip icon-large"></i>
                         <h2>Fill PDF Form</h2>
                         <p>Fill & flatten form fields.</p>
                     </div>
-                    <div class="tool-card large" id="card-delete-pages">
+                    <div class="tool-card large" id="card-delete-pages" data-category="organize">
                         <i class="fa-solid fa-file-circle-minus icon-large"></i>
                         <h2>Delete Pages</h2>
                         <p>Remove specific pages.</p>
                     </div>
-                    <div class="tool-card large" id="card-page-resize">
+                    <div class="tool-card large" id="card-page-resize" data-category="organize">
                         <i class="fa-solid fa-up-right-and-down-left-from-center icon-large"></i>
                         <h2>Resize Pages</h2>
                         <p>A4, Letter, Legal, Custom.</p>
@@ -473,6 +491,10 @@
             <section id="pdf-ppt-section" class="glass-content full-width flex-center hidden">
                 <div class="center-box">
                     <h2>PDF to PowerPoint</h2>
+                    <div class="mode-toggle-row">
+                        <label><input type="radio" name="ppt-convert-mode" value="text" checked> Editable Text</label>
+                        <label><input type="radio" name="ppt-convert-mode" value="image"> Exact Visual (Image)</label>
+                    </div>
                     <div class="upload-zone" id="pdf-ppt-drop-zone">
                         <i class="fa-solid fa-file-powerpoint"></i>
                         <p>Drop PDF to Convert</p>
@@ -486,6 +508,10 @@
             <section id="pdf-word-section" class="glass-content full-width flex-center hidden">
                 <div class="center-box">
                     <h2>PDF to Word</h2>
+                    <div class="mode-toggle-row">
+                        <label><input type="radio" name="word-convert-mode" value="text" checked> Editable Text</label>
+                        <label><input type="radio" name="word-convert-mode" value="image"> Exact Visual (Image)</label>
+                    </div>
                     <div class="upload-zone" id="pdf-word-drop-zone">
                         <i class="fa-solid fa-file-word"></i>
                         <p>Drop PDF to Convert</p>
@@ -499,6 +525,10 @@
             <section id="pdf-writer-section" class="glass-content full-width flex-center hidden">
                 <div class="center-box">
                     <h2>PDF to LibreOffice Writer</h2>
+                    <div class="mode-toggle-row">
+                        <label><input type="radio" name="writer-convert-mode" value="text" checked> Editable Text</label>
+                        <label><input type="radio" name="writer-convert-mode" value="image"> Exact Visual (Image)</label>
+                    </div>
                     <div class="upload-zone" id="pdf-writer-drop-zone">
                         <i class="fa-solid fa-file-lines"></i>
                         <p>Drop PDF to Convert</p>
@@ -551,18 +581,27 @@
                             style="display:none;color:#a5b4fc;font-size:0.9rem;margin-bottom:10px;">Compressing...</span>
                         <div id="compress-spinner" class="spinner hidden" style="margin:10px auto;"></div>
 
-                        <h4>Target File Size</h4>
-                        <p style="color:rgba(255,255,255,0.5);font-size:0.82rem;margin:4px 0 12px 0;">
-                            Enter your desired output size. Leave empty for smart auto-compression.
-                        </p>
-                        <div style="display:flex;gap:10px;margin:10px 0;">
-                            <input type="number" id="comp-target-val" placeholder="e.g. 2" class="glass-input"
-                                style="width:70%;">
-                            <select id="comp-target-unit" class="glass-select" style="width:30%;">
-                                <option value="KB">KB</option>
-                                <option value="MB" selected>MB</option>
-                            </select>
+                        <h4>Compression Mode</h4>
+                        <div class="mode-toggle-row" style="margin:8px 0 12px 0;">
+                            <label><input type="radio" name="compress-mode" value="target" checked> Target Size (KB/MB)</label>
+                            <label><input type="radio" name="compress-mode" value="lossless"> Lossless (Sharp Text)</label>
                         </div>
+                        <div id="comp-target-controls">
+                            <p style="color:rgba(255,255,255,0.5);font-size:0.82rem;margin:4px 0 10px 0;">
+                                Enter your desired output size. Leave empty for smart auto-compression.
+                            </p>
+                            <div style="display:flex;gap:10px;margin:10px 0;">
+                                <input type="number" id="comp-target-val" placeholder="e.g. 2" class="glass-input"
+                                    style="width:70%;">
+                                <select id="comp-target-unit" class="glass-select" style="width:30%;">
+                                    <option value="KB">KB</option>
+                                    <option value="MB" selected>MB</option>
+                                </select>
+                            </div>
+                        </div>
+                        <p id="comp-lossless-note" class="hidden" style="color:rgba(255,255,255,0.7);font-size:0.82rem;margin:6px 0 12px 0;">
+                            Preserves 100% original text sharpness & selectability by stripping metadata and enabling object stream compression.
+                        </p>
 
                         <button id="btn-process-compress" class="glass-btn primary"
                             style="width:100%;margin-top:15px;">Compress Now</button>
@@ -1263,7 +1302,15 @@
                 <button id="btn-download-final" class="glass-btn primary large-btn">
                     <i class="fa-solid fa-download"></i> Download Now
                 </button>
+                <button id="btn-share-final" class="glass-btn secondary">
+                    <i class="fa-solid fa-share-nodes"></i> Share
+                </button>
                 <button id="btn-close-modal" class="glass-btn secondary">Close</button>
+            </div>
+            <div id="next-action-row" class="next-action-row hidden">
+                <span>Next:</span>
+                <button type="button" id="btn-next-edit" class="chip-action-btn"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+                <button type="button" id="btn-next-compress" class="chip-action-btn"><i class="fa-solid fa-file-zipper"></i> Compress</button>
             </div>
         </div>
     </div>
@@ -1390,6 +1437,12 @@
             <span id="font-size-val">16px</span>
         </div>
         <div class="toolbar-section save-section">
+            <button id="btn-undo-edit" class="tool-btn" title="Undo (Ctrl+Z)" style="padding:6px 10px;">
+                <i class="fa-solid fa-rotate-left"></i>
+            </button>
+            <button id="btn-redo-edit" class="tool-btn" title="Redo (Ctrl+Y)" style="padding:6px 10px;">
+                <i class="fa-solid fa-rotate-right"></i>
+            </button>
             <button class="glass-btn secondary btn-back-home" title="Back to Home">
                 <i class="fa-solid fa-house"></i>
             </button>
@@ -1445,16 +1498,28 @@
     </div>
 
     <!-- Scripts -->
-    <script src="advanced-tools.js?v=7"></script>
-    <script src="pdf-manager.js?v=10"></script>
+    <script src="advanced-tools.js?v=8"></script>
+    <script src="pdf-manager.js?v=11"></script>
 
-    <!-- Rotate radio sync -->
+    <!-- Rotate radio sync & PWA registration -->
     <script>
         document.querySelectorAll('input[name="rotate-angle-radio"]').forEach(r => {
             r.addEventListener('change', () => {
                 document.getElementById('rotate-angle').value = r.value;
             });
         });
+        document.querySelectorAll('input[name="compress-mode"]').forEach(r => {
+            r.addEventListener('change', () => {
+                const isLossless = r.value === 'lossless' && r.checked;
+                document.getElementById('comp-target-controls')?.classList.toggle('hidden', isLossless);
+                document.getElementById('comp-lossless-note')?.classList.toggle('hidden', !isLossless);
+            });
+        });
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+            });
+        }
     </script>
 
     <!-- Mobile Bottom Toolbar & More Menu Wiring -->

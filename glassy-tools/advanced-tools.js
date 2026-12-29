@@ -291,119 +291,90 @@ async function processCompress() {
 
     try {
         const arrayBuffer = await compFile.arrayBuffer();
-        const pdfDoc = await pdfjsLib.getDocument(arrayBuffer).promise;
-        const totalPages = pdfDoc.numPages;
-
-        // Get target size if specified
-        const targetVal = parseFloat(document.getElementById('comp-target-val').value);
-        const targetUnit = document.getElementById('comp-target-unit').value;
-        let targetBytes = 0;
-        if (targetVal > 0) {
-            if (targetUnit === 'KB') targetBytes = targetVal * 1024;
-            else if (targetUnit === 'MB') targetBytes = targetVal * 1024 * 1024;
-        }
-
+        const compMode = document.querySelector('input[name="compress-mode"]:checked')?.value || 'target';
         let pdfBytes;
+        let targetBytes = 0;
 
-        if (targetBytes <= 0) {
-            // No target specified — smart auto-compress at moderate quality
-            updateStatus('Smart compressing…');
-            pdfBytes = await compressAtSettings(pdfDoc, totalPages, 0.6, 1.0);
-
+        if (compMode === 'lossless') {
+            updateStatus('Optimizing PDF structure (lossless)…');
+            const srcDoc = await PDFLib.PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+            srcDoc.setTitle('');
+            srcDoc.setAuthor('');
+            srcDoc.setSubject('');
+            srcDoc.setKeywords([]);
+            srcDoc.setProducer('');
+            srcDoc.setCreator('');
+            pdfBytes = await srcDoc.save({ useObjectStreams: true, addDefaultPage: false });
         } else {
-            // --- Target-based compression with independent quality/scale search ---
+            const pdfDoc = await pdfjsLib.getDocument(arrayBuffer).promise;
+            const totalPages = pdfDoc.numPages;
 
-            // Phase 1: Binary search on quality at scale=1.0 (preserves max sharpness)
-            updateStatus('Phase 1: Finding optimal quality…');
-            let bestPdf = null;
-            let bestSize = Infinity;
-            let bestDiff = Infinity;
-            let lo = 0.01, hi = 0.95;
-
-            for (let iter = 0; iter < 12; iter++) {
-                const qMid = (lo + hi) / 2;
-                updateStatus(`Quality search ${iter + 1}/12 (${Math.round(qMid * 100)}%)…`);
-                const candidate = await compressAtSettings(pdfDoc, totalPages, qMid, 1.0);
-                const size = candidate.length;
-                const diff = Math.abs(size - targetBytes);
-
-                if (diff < bestDiff) {
-                    bestPdf = candidate;
-                    bestSize = size;
-                    bestDiff = diff;
-                }
-
-                if (size <= targetBytes) {
-                    lo = qMid;
-                } else {
-                    hi = qMid;
-                }
-
-                if (diff < targetBytes * 0.02) break;
-                if (Math.abs(hi - lo) < 0.01) break;
+            // Get target size if specified
+            const targetVal = parseFloat(document.getElementById('comp-target-val').value);
+            const targetUnit = document.getElementById('comp-target-unit').value;
+            if (targetVal > 0) {
+                if (targetUnit === 'KB') targetBytes = targetVal * 1024;
+                else if (targetUnit === 'MB') targetBytes = targetVal * 1024 * 1024;
             }
 
-            // Check if quality-only search was sufficient
-            if (bestSize <= targetBytes * 1.03) {
-                pdfBytes = bestPdf;
+            if (targetBytes <= 0) {
+                // No target specified — smart auto-compress at moderate quality
+                updateStatus('Smart compressing…');
+                pdfBytes = await compressAtSettings(pdfDoc, totalPages, 0.6, 1.0);
             } else {
-                // Phase 2: Quality at minimum still too large — binary search on SCALE
-                updateStatus('Phase 2: Adjusting resolution…');
-                let scaleLo = 0.1, scaleHi = 1.0;
-                let foundScale = 0.5;
+                // --- Target-based compression with independent quality/scale search ---
+                updateStatus('Phase 1: Finding optimal quality…');
+                let bestPdf = null;
+                let bestSize = Infinity;
+                let bestDiff = Infinity;
+                let lo = 0.01, hi = 0.95;
 
-                for (let iter = 0; iter < 10; iter++) {
-                    const sMid = (scaleLo + scaleHi) / 2;
-                    updateStatus(`Scale search ${iter + 1}/10 (${Math.round(sMid * 100)}%)…`);
-                    const candidate = await compressAtSettings(pdfDoc, totalPages, 0.4, sMid);
-                    const size = candidate.length;
-                    const diff = Math.abs(size - targetBytes);
-
-                    if (diff < bestDiff) {
-                        bestPdf = candidate;
-                        bestSize = size;
-                        bestDiff = diff;
-                    }
-
-                    if (size <= targetBytes) {
-                        foundScale = sMid;
-                        scaleLo = sMid;
-                    } else {
-                        scaleHi = sMid;
-                    }
-
-                    if (diff < targetBytes * 0.03) break;
-                    if (Math.abs(scaleHi - scaleLo) < 0.02) break;
-                }
-
-                // Phase 3: Final quality refinement at found scale
-                updateStatus('Phase 3: Fine-tuning…');
-                lo = 0.01; hi = 0.95;
-
-                for (let iter = 0; iter < 8; iter++) {
+                for (let iter = 0; iter < 12; iter++) {
                     const qMid = (lo + hi) / 2;
-                    updateStatus(`Refinement ${iter + 1}/8 (Q:${Math.round(qMid * 100)}% S:${Math.round(foundScale * 100)}%)…`);
-                    const candidate = await compressAtSettings(pdfDoc, totalPages, qMid, foundScale);
+                    updateStatus(`Quality search ${iter + 1}/12 (${Math.round(qMid * 100)}%)…`);
+                    const candidate = await compressAtSettings(pdfDoc, totalPages, qMid, 1.0);
                     const size = candidate.length;
                     const diff = Math.abs(size - targetBytes);
-
-                    if (diff < bestDiff) {
-                        bestPdf = candidate;
-                        bestSize = size;
-                        bestDiff = diff;
-                    }
-
-                    if (size <= targetBytes) {
-                        lo = qMid;
-                    } else {
-                        hi = qMid;
-                    }
-
-                    if (diff < targetBytes * 0.01) break;
+                    if (diff < bestDiff) { bestPdf = candidate; bestSize = size; bestDiff = diff; }
+                    if (size <= targetBytes) lo = qMid; else hi = qMid;
+                    if (diff < targetBytes * 0.02) break;
                     if (Math.abs(hi - lo) < 0.01) break;
                 }
 
-                pdfBytes = bestPdf;
+                if (bestSize <= targetBytes * 1.03) {
+                    pdfBytes = bestPdf;
+                } else {
+                    updateStatus('Phase 2: Adjusting resolution…');
+                    let scaleLo = 0.1, scaleHi = 1.0;
+                    let foundScale = 0.5;
+                    for (let iter = 0; iter < 10; iter++) {
+                        const sMid = (scaleLo + scaleHi) / 2;
+                        updateStatus(`Scale search ${iter + 1}/10 (${Math.round(sMid * 100)}%)…`);
+                        const candidate = await compressAtSettings(pdfDoc, totalPages, 0.4, sMid);
+                        const size = candidate.length;
+                        const diff = Math.abs(size - targetBytes);
+                        if (diff < bestDiff) { bestPdf = candidate; bestSize = size; bestDiff = diff; }
+                        if (size <= targetBytes) { foundScale = sMid; scaleLo = sMid; } else scaleHi = sMid;
+                        if (diff < targetBytes * 0.03) break;
+                        if (Math.abs(scaleHi - scaleLo) < 0.02) break;
+                    }
+
+                    updateStatus('Phase 3: Fine-tuning…');
+                    lo = 0.01; hi = 0.95;
+                    for (let iter = 0; iter < 8; iter++) {
+                        const qMid = (lo + hi) / 2;
+                        updateStatus(`Refinement ${iter + 1}/8 (Q:${Math.round(qMid * 100)}% S:${Math.round(foundScale * 100)}%)…`);
+                        const candidate = await compressAtSettings(pdfDoc, totalPages, qMid, foundScale);
+                        const size = candidate.length;
+                        const diff = Math.abs(size - targetBytes);
+                        if (diff < bestDiff) { bestPdf = candidate; bestSize = size; bestDiff = diff; }
+                        if (size <= targetBytes) lo = qMid; else hi = qMid;
+                        if (diff < targetBytes * 0.01) break;
+                        if (Math.abs(hi - lo) < 0.01) break;
+                    }
+
+                    pdfBytes = bestPdf;
+                }
             }
         }
 

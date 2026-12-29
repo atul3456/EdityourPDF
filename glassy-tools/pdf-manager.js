@@ -435,9 +435,57 @@ async function convertPhotoToPdf(files) {
 }
 async function convertPdfToDoc(file, type) {
     if (!file || file.type !== 'application/pdf') return showToast('Please upload a PDF file.', 'warning');
-    showProgress('Converting...');
+    const modeName = type === 'ppt' ? 'ppt-convert-mode' : (type === 'word' ? 'word-convert-mode' : 'writer-convert-mode');
+    const mode = document.querySelector(`input[name="${modeName}"]:checked`)?.value || 'text';
+    showProgress(mode === 'text' ? 'Extracting editable text...' : 'Converting pages...');
     try {
         const pdf = await pdfjsLib.getDocument(await file.arrayBuffer()).promise;
+
+        if (mode === 'text') {
+            const pageLines = [];
+            for (let i = 1; i <= pdf.numPages; i++) {
+                const p = await pdf.getPage(i);
+                const content = await p.getTextContent();
+                const rows = [];
+                for (const item of content.items) {
+                    if (!item.str || !item.str.trim()) continue;
+                    const y = Math.round(item.transform[5] / 4) * 4;
+                    let row = rows.find(r => Math.abs(r.y - y) <= 4);
+                    if (!row) { row = { y, items: [] }; rows.push(row); }
+                    row.items.push({ x: item.transform[4], str: item.str });
+                }
+                rows.sort((a, b) => b.y - a.y);
+                const lines = rows.map(r => r.items.sort((a, b) => a.x - b.x).map(it => it.str).join(' '));
+                pageLines.push(lines);
+            }
+
+            const hasText = pageLines.some(ls => ls.length > 0);
+            if (!hasText) {
+                showToast('No selectable text found (scanned PDF) — using Exact Visual mode.', 'warning');
+            } else if (type === 'ppt') {
+                const pptx = new PptxGenJS();
+                pageLines.forEach((lines, idx) => {
+                    const s = pptx.addSlide();
+                    const text = lines.join('\n') || `(Page ${idx + 1})`;
+                    s.addText(text, { x: 0.5, y: 0.4, w: 9, h: 4.8, fontSize: 12, color: '222222', valign: 'top' });
+                });
+                showSuccess(await pptx.write('blob'), 'converted_editable.pptx');
+                return;
+            } else {
+                const children = [];
+                pageLines.forEach((lines, idx) => {
+                    if (idx > 0) children.push(new docx.Paragraph({ children: [new docx.PageBreak()] }));
+                    lines.forEach(line => {
+                        children.push(new docx.Paragraph({ children: [new docx.TextRun({ text: line, size: 22 })] }));
+                    });
+                });
+                const doc = new docx.Document({ sections: [{ children }] });
+                showSuccess(await docx.Packer.toBlob(doc), type === 'word' ? 'converted_editable.docx' : 'converted_editable.odt');
+                return;
+            }
+        }
+
+        // Exact Visual (Image) mode
         const imgs = [];
         for (let i = 1; i <= pdf.numPages; i++) {
             const p = await pdf.getPage(i);
@@ -842,6 +890,11 @@ function showSuccess(b, n, extraInfo) {
     const sizeInfo = document.getElementById('success-size-info');
     if (sizeInfo && extraInfo) { sizeInfo.innerHTML = extraInfo; sizeInfo.style.display = 'block'; }
     else if (sizeInfo) { sizeInfo.style.display = 'none'; }
+    const nextRow = document.getElementById('next-action-row');
+    if (nextRow) {
+        const isPdf = b && (b.type === 'application/pdf' || (n && n.toLowerCase().endsWith('.pdf')));
+        nextRow.classList.toggle('hidden', !isPdf);
+    }
     document.getElementById('success-modal').classList.remove('hidden');
 }
 function showToast(message, type = 'info') {
@@ -919,6 +972,126 @@ document.addEventListener('DOMContentLoaded', () => {
             arr.forEach((s, i) => s.classList.toggle('active', i <= idx));
         });
     });
+
+    // --- Home Dashboard Search & Category Filter ---
+    const searchInput = document.getElementById('tool-search-input');
+    const searchClear = document.getElementById('tool-search-clear');
+    const catTabs = document.querySelectorAll('#category-tabs .cat-tab');
+    const toolCards = document.querySelectorAll('#home-dashboard .tool-card.large');
+    const noToolsMsg = document.getElementById('no-tools-found');
+    let activeCat = 'all';
+
+    function filterTools() {
+        const q = (searchInput?.value || '').trim().toLowerCase();
+        if (searchClear) searchClear.classList.toggle('hidden', !q);
+        let visible = 0;
+        toolCards.forEach(card => {
+            const cat = card.dataset.category || 'all';
+            const text = card.innerText.toLowerCase();
+            const matchCat = activeCat === 'all' || cat === activeCat;
+            const matchQ = !q || text.includes(q);
+            const show = matchCat && matchQ;
+            card.style.display = show ? '' : 'none';
+            if (show) visible++;
+        });
+        if (noToolsMsg) noToolsMsg.classList.toggle('hidden', visible > 0);
+    }
+    searchInput?.addEventListener('input', filterTools);
+    searchClear?.addEventListener('click', () => { if (searchInput) searchInput.value = ''; filterTools(); searchInput?.focus(); });
+    catTabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            catTabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            activeCat = tab.dataset.cat || 'all';
+            filterTools();
+        });
+    });
+
+    // --- Success Modal: Share & Chained Next Actions ---
+    document.getElementById('btn-share-final')?.addEventListener('click', async () => {
+        if (!finalDownloadBlob) return;
+        const file = new File([finalDownloadBlob.blob], finalDownloadBlob.name, { type: finalDownloadBlob.blob.type || 'application/octet-stream' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+                await navigator.share({ files: [file], title: finalDownloadBlob.name });
+            } catch (err) { /* user cancelled */ }
+        } else {
+            showToast('Share is supported on mobile browsers — downloading instead.', 'info');
+            document.getElementById('btn-download-final')?.click();
+        }
+    });
+
+    document.getElementById('btn-next-edit')?.addEventListener('click', async () => {
+        if (!finalDownloadBlob) return;
+        const file = new File([finalDownloadBlob.blob], finalDownloadBlob.name, { type: 'application/pdf' });
+        document.getElementById('success-modal')?.classList.add('hidden');
+        showView('editor');
+        await handleFiles([file], false);
+    });
+
+    document.getElementById('btn-next-compress')?.addEventListener('click', () => {
+        if (!finalDownloadBlob) return;
+        const file = new File([finalDownloadBlob.blob], finalDownloadBlob.name, { type: 'application/pdf' });
+        document.getElementById('success-modal')?.classList.add('hidden');
+        showView('compress');
+        if (typeof handleCompressFile === 'function') handleCompressFile(file);
+    });
+
+    // --- PDF Editor Undo / Redo (Mutation stack on #pdf-main-container) ---
+    let undoStack = [];
+    let redoStack = [];
+    let isRestoringHistory = false;
+
+    function snapshotEditor() {
+        if (isRestoringHistory || !pdfMainContainer) return;
+        const snap = Array.from(pdfMainContainer.querySelectorAll('.interaction-layer')).map(l => l.innerHTML);
+        const key = JSON.stringify(snap);
+        if (undoStack.length && undoStack[undoStack.length - 1] === key) return;
+        undoStack.push(key);
+        if (undoStack.length > 25) undoStack.shift();
+        redoStack = [];
+    }
+
+    function restoreSnapshot(key) {
+        if (!pdfMainContainer || !key) return;
+        isRestoringHistory = true;
+        const layers = pdfMainContainer.querySelectorAll('.interaction-layer');
+        const snap = JSON.parse(key);
+        layers.forEach((l, i) => { if (snap[i] !== undefined) l.innerHTML = snap[i]; });
+        isRestoringHistory = false;
+    }
+
+    function performUndo() {
+        if (undoStack.length < 2) { showToast('Nothing to undo.', 'info'); return; }
+        redoStack.push(undoStack.pop());
+        restoreSnapshot(undoStack[undoStack.length - 1]);
+    }
+
+    function performRedo() {
+        if (redoStack.length === 0) { showToast('Nothing to redo.', 'info'); return; }
+        const next = redoStack.pop();
+        undoStack.push(next);
+        restoreSnapshot(next);
+    }
+
+    document.getElementById('btn-undo-edit')?.addEventListener('click', performUndo);
+    document.getElementById('btn-redo-edit')?.addEventListener('click', performRedo);
+    document.addEventListener('keydown', (e) => {
+        if (!editorWorkspace || editorWorkspace.classList.contains('hidden')) return;
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+            if (document.activeElement?.isContentEditable) return;
+            e.preventDefault(); performUndo();
+        } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) {
+            if (document.activeElement?.isContentEditable) return;
+            e.preventDefault(); performRedo();
+        }
+    });
+    if (pdfMainContainer) {
+        const obs = new MutationObserver(() => {
+            if (!isRestoringHistory) snapshotEditor();
+        });
+        obs.observe(pdfMainContainer, { childList: true, subtree: true });
+    }
 });
 
 function animateCardsEntrance() {
