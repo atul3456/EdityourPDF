@@ -22,6 +22,10 @@
     display: none !important;
 }
 
+.mobile-more-menu {
+    display: none;
+}
+
 body {
     font-family: var(--font-body);
     color: var(--text-main);
@@ -3651,6 +3655,7 @@ input[type="range"]::-webkit-slider-thumb {
 
     /* Mobile "More" Grid Popup */
     .mobile-more-menu {
+        display: block;
         position: fixed;
         bottom: 80px;
         left: 50%;
