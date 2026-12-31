@@ -286,6 +286,11 @@
                             <h2>Collage Maker</h2>
                             <p>Join 2–4 photos cleanly</p>
                         </div>
+                        <div class="tool-card large" id="img-card-ai-upscale" style="border-color:rgba(167,139,250,0.45);">
+                            <i class="fa-solid fa-wand-magic-sparkles icon-large" style="color:#a78bfa;"></i>
+                            <h2>AI Upscaler</h2>
+                            <p>2× / 4× local AI enhance</p>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -973,6 +978,55 @@
                 </div>
             </section>
 
+            <!-- LOCAL AI IMAGE UPSCALER (UpscalerJS / ESRGAN-slim) -->
+            <section id="img-ai-upscale-section" class="glass-content full-width flex-center hidden img-tool-section">
+                <div class="center-box" style="max-width:780px;">
+                    <h2><i class="fa-solid fa-wand-magic-sparkles" style="color:#a78bfa;"></i> Local AI Image Upscaler</h2>
+                    <p style="color:#a5b4fc;font-size:0.88rem;margin-bottom:12px;">
+                        Real <strong>ESRGAN AI</strong> runs 100% locally in your browser — zero server upload! (First run downloads model ~10–30 MB)
+                    </p>
+                    <div class="upload-zone" id="ai-up-drop-zone">
+                        <i class="fa-regular fa-image"></i>
+                        <p>Drop a blurry or low-res photo to enhance</p>
+                        <input type="file" id="ai-up-input" accept="image/*" hidden>
+                    </div>
+                    <div id="ai-up-workspace" class="hidden glass-panel" style="width:100%;padding:18px;margin-top:14px;">
+                        <p id="ai-up-orig-info" style="color:#a5b4fc;font-size:0.85rem;margin-bottom:10px;"></p>
+                        <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center;">
+                            <label style="color:#fff;font-size:0.88rem;">Scale:
+                                <select id="ai-up-scale" class="glass-select" style="width:auto;margin-left:6px;">
+                                    <option value="2" selected>2× HD Upscale (Recommended)</option>
+                                    <option value="4">4× Ultra Upscale (Slower)</option>
+                                </select>
+                            </label>
+                            <button type="button" id="btn-run-ai-upscale" class="glass-btn primary">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Upscale with AI
+                            </button>
+                        </div>
+                        <div id="ai-up-progress-wrap" class="hidden" style="margin-top:12px;width:100%;height:8px;background:rgba(255,255,255,0.12);border-radius:999px;overflow:hidden;">
+                            <div id="ai-up-progress-bar" style="width:0%;height:100%;background:linear-gradient(90deg,#667eea,#00e5ff);transition:width 0.2s ease;"></div>
+                        </div>
+                        <p id="ai-up-status" style="color:#e2e8f0;font-size:0.84rem;margin-top:8px;text-align:center;"></p>
+                    </div>
+                    <div id="ai-up-result" class="hidden glass-panel" style="width:100%;padding:18px;margin-top:14px;">
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;text-align:center;">
+                            <div>
+                                <p style="color:#a5b4fc;font-size:0.82rem;margin-bottom:6px;">Before</p>
+                                <img id="ai-up-before" style="max-width:100%;border-radius:8px;background:#fff;" alt="Before">
+                            </div>
+                            <div>
+                                <p style="color:#6ee7b7;font-size:0.82rem;margin-bottom:6px;">After (AI Enhanced)</p>
+                                <img id="ai-up-after" style="max-width:100%;border-radius:8px;background:#fff;" alt="After">
+                            </div>
+                        </div>
+                        <button type="button" id="btn-download-ai-up" class="glass-btn primary" style="width:100%;margin-top:14px;">
+                            <i class="fa-solid fa-download"></i> Download Enhanced PNG
+                        </button>
+                    </div>
+                    <button class="glass-btn secondary btn-back-img-home" style="margin-top:20px;"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                </div>
+            </section>
+
 
 
 
@@ -993,6 +1047,7 @@
     <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
     <script src="../js/image-tools.js?v=4"></script>
     <script src="../js/extra-image-tools.js?v=1"></script>
+    <script src="../js/ai-upscaler.js?v=1"></script>
     <script>
         document.getElementById('img-tool-search')?.addEventListener('input', (e) => {
             const q = e.target.value.trim().toLowerCase();

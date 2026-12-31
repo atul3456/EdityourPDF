@@ -1,4 +1,4 @@
-const CACHE_NAME = 'edityourpdf-v29';
+const CACHE_NAME = 'edityourpdf-v30';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ const CORE_ASSETS = [
   './js/advanced-tools.js',
   './js/image-tools.js',
   './js/extra-image-tools.js',
+  './js/ai-upscaler.js',
   './manifest.json',
   './assets/images/favicon-96.png',
   './assets/images/favicon-192.png'
