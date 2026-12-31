@@ -832,20 +832,29 @@ body {
     padding-left: 0;
 }
 
-/* Center upload box + Back to Home cleanly before a PDF is loaded */
+/* Center upload box + Back to Home cleanly before a PDF is loaded (matches Merge PDFs) */
 #editor-workspace:has(#editor-body.hidden) {
     justify-content: center;
+    gap: 15px;
     padding: 40px 20px;
 }
 
-#editor-workspace #pdf-drop-zone {
-    width: 100%;
-    max-width: 480px;
-    padding: 3.5rem 2rem;
+#editor-initial-title {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 700;
+    font-size: 1.8rem;
+    background: linear-gradient(135deg, #a5b4fc, #00e5ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+#editor-workspace:has(#editor-body:not(.hidden)) #editor-initial-title {
+    display: none;
 }
 
 #editor-workspace #btn-editor-home-initial {
-    margin-top: 20px !important;
+    margin-top: 20px;
     flex-shrink: 0;
 }
 
