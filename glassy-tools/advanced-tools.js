@@ -2381,8 +2381,30 @@ async function processSummarize() {
 
         const prompt = `${instruction}\n\n---DOCUMENT START---\n${fullText}\n---DOCUMENT END---`;
 
-        // Step 3: Call Gemini API
-        const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
+        // Step 3: Auto-select best currently available Gemini Flash model (future-proof!)
+        statusEl.innerText = 'Sending to Gemini AI…';
+        let modelName = 'gemini-2.5-flash';
+        try {
+            const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+            if (listRes.ok) {
+                const listData = await listRes.json();
+                const usable = (listData.models || []).filter(m =>
+                    m.supportedGenerationMethods &&
+                    m.supportedGenerationMethods.includes('generateContent') &&
+                    /gemini/i.test(m.name) &&
+                    !/embedding|imagen|veo|tts|audio|live/i.test(m.name)
+                );
+                const pick =
+                    usable.find(m => /gemini-2\.5-flash$/i.test(m.name.replace(/^models\//, ''))) ||
+                    usable.find(m => /gemini-2\.0-flash$/i.test(m.name.replace(/^models\//, ''))) ||
+                    usable.find(m => /flash/i.test(m.name) && !/lite|thinking|image/i.test(m.name)) ||
+                    usable.find(m => /flash/i.test(m.name)) ||
+                    usable[0];
+                if (pick && pick.name) modelName = pick.name.replace(/^models\//, '');
+            }
+        } catch (_) {}
+
+        const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
         const response = await fetch(GEMINI_ENDPOINT, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
