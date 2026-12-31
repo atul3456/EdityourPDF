@@ -374,6 +374,43 @@
                         <h2>Resize Pages</h2>
                         <p>A4, Letter, Legal, Custom.</p>
                     </div>
+
+                    <!-- Row 7: Power Tools -->
+                    <div class="tool-card large" id="card-grayscale" data-category="edit">
+                        <i class="fa-solid fa-circle-half-stroke icon-large"></i>
+                        <h2>PDF Grayscale</h2>
+                        <p>Black &amp; white (save ink).</p>
+                    </div>
+                    <div class="tool-card large" id="card-nup" data-category="organize">
+                        <i class="fa-solid fa-table-cells-large icon-large"></i>
+                        <h2>N-up Layout</h2>
+                        <p>2 or 4 pages per A4 sheet.</p>
+                    </div>
+                    <div class="tool-card large" id="card-flatten" data-category="security">
+                        <i class="fa-solid fa-lock icon-large"></i>
+                        <h2>Flatten PDF</h2>
+                        <p>Lock forms &amp; signatures.</p>
+                    </div>
+                    <div class="tool-card large" id="card-reverse" data-category="organize">
+                        <i class="fa-solid fa-arrow-down-wide-short icon-large"></i>
+                        <h2>Reverse Pages</h2>
+                        <p>Flip order (N → 1).</p>
+                    </div>
+                    <div class="tool-card large" id="card-header-footer" data-category="edit">
+                        <i class="fa-solid fa-heading icon-large"></i>
+                        <h2>Header &amp; Footer</h2>
+                        <p>Add text &amp; page totals.</p>
+                    </div>
+                    <div class="tool-card large" id="card-edit-metadata" data-category="security">
+                        <i class="fa-solid fa-tags icon-large"></i>
+                        <h2>Edit Metadata</h2>
+                        <p>Edit or strip PDF info.</p>
+                    </div>
+                    <div class="tool-card large" id="card-crop-margins" data-category="edit">
+                        <i class="fa-solid fa-crop-simple icon-large"></i>
+                        <h2>Crop Margins</h2>
+                        <p>Trim white borders cleanly.</p>
+                    </div>
                 </div>
             </section>
 
@@ -1096,6 +1133,159 @@
                 </div>
             </section>
 
+            <!-- PDF TO GRAYSCALE SECTION -->
+            <section id="grayscale-section" class="glass-content full-width flex-center hidden">
+                <div class="center-box">
+                    <h2><i class="fa-solid fa-circle-half-stroke"></i> PDF to Grayscale (B&amp;W)</h2>
+                    <div style="margin:12px 0;color:var(--text-muted);font-size:0.9rem;">
+                        <label>Quality:
+                            <select id="grayscale-scale" class="glass-select" style="width:auto;margin-left:8px;">
+                                <option value="1.2">Fast (Smaller Size)</option>
+                                <option value="1.5" selected>Balanced (Recommended)</option>
+                                <option value="2.0">Sharp (High Res)</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="upload-zone" id="grayscale-drop-zone">
+                        <i class="fa-solid fa-circle-half-stroke"></i>
+                        <p>Drop PDF to convert to Black &amp; White</p>
+                        <input type="file" id="grayscale-upload-input" accept=".pdf" hidden>
+                    </div>
+                    <button class="glass-btn secondary btn-back-home" style="margin-top:20px;">Back to Home</button>
+                </div>
+            </section>
+
+            <!-- N-UP PDF SECTION -->
+            <section id="nup-section" class="glass-content full-width flex-center hidden">
+                <div class="center-box">
+                    <h2><i class="fa-solid fa-table-cells-large"></i> N-up Print Layout</h2>
+                    <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center;margin:12px 0;color:var(--text-muted);font-size:0.9rem;">
+                        <label>Pages per sheet:
+                            <select id="nup-count" class="glass-select" style="width:auto;margin-left:6px;">
+                                <option value="2" selected>2 per A4 (Landscape)</option>
+                                <option value="4">4 per A4 (Portrait)</option>
+                            </select>
+                        </label>
+                        <label style="display:inline-flex;align-items:center;gap:6px;">
+                            <input type="checkbox" id="nup-border" checked> Page borders
+                        </label>
+                    </div>
+                    <div class="upload-zone" id="nup-drop-zone">
+                        <i class="fa-solid fa-table-cells-large"></i>
+                        <p>Drop PDF to create handout sheet</p>
+                        <input type="file" id="nup-upload-input" accept=".pdf" hidden>
+                    </div>
+                    <button class="glass-btn secondary btn-back-home" style="margin-top:20px;">Back to Home</button>
+                </div>
+            </section>
+
+            <!-- FLATTEN PDF SECTION -->
+            <section id="flatten-section" class="glass-content full-width flex-center hidden">
+                <div class="center-box">
+                    <h2><i class="fa-solid fa-lock"></i> Flatten PDF</h2>
+                    <label style="display:inline-flex;align-items:center;gap:8px;margin:12px 0;color:var(--text-muted);font-size:0.88rem;">
+                        <input type="checkbox" id="flatten-rasterize"> Deep lock (convert pages to images — cannot edit text/annotations)
+                    </label>
+                    <div class="upload-zone" id="flatten-drop-zone">
+                        <i class="fa-solid fa-lock"></i>
+                        <p>Drop PDF to lock forms &amp; annotations</p>
+                        <input type="file" id="flatten-upload-input" accept=".pdf" hidden>
+                    </div>
+                    <button class="glass-btn secondary btn-back-home" style="margin-top:20px;">Back to Home</button>
+                </div>
+            </section>
+
+            <!-- REVERSE PAGES SECTION -->
+            <section id="reverse-section" class="glass-content full-width flex-center hidden">
+                <div class="center-box">
+                    <h2><i class="fa-solid fa-arrow-down-wide-short"></i> Reverse Page Order</h2>
+                    <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:12px;">100% lossless — reverses pages from last to first.</p>
+                    <div class="upload-zone" id="reverse-drop-zone">
+                        <i class="fa-solid fa-arrow-down-wide-short"></i>
+                        <p>Drop PDF to reverse page order</p>
+                        <input type="file" id="reverse-upload-input" accept=".pdf" hidden>
+                    </div>
+                    <button class="glass-btn secondary btn-back-home" style="margin-top:20px;">Back to Home</button>
+                </div>
+            </section>
+
+            <!-- HEADER & FOOTER SECTION -->
+            <section id="header-footer-section" class="glass-content full-width flex-center hidden">
+                <div class="center-box">
+                    <h2><i class="fa-solid fa-heading"></i> Header &amp; Footer</h2>
+                    <div class="upload-zone" id="hf-drop-zone">
+                        <i class="fa-solid fa-heading"></i>
+                        <p>Drop PDF to add Header &amp; Footer</p>
+                        <input type="file" id="hf-upload-input" accept=".pdf" hidden>
+                    </div>
+                    <div id="hf-options" class="hidden glass-panel" style="width:100%;max-width:440px;padding:20px;text-align:left;">
+                        <div id="hf-file-info" class="file-info-bar" style="display:none;margin-bottom:12px;"></div>
+                        <label style="font-size:0.85rem;color:var(--text-muted);">Header Text</label>
+                        <input type="text" id="hf-header-text" class="glass-input" style="width:100%;margin:4px 0 12px;" placeholder="e.g. Confidential Report">
+                        <label style="font-size:0.85rem;color:var(--text-muted);">Footer Text</label>
+                        <input type="text" id="hf-footer-text" class="glass-input" style="width:100%;margin:4px 0 12px;" placeholder="e.g. © 2026 My Company">
+                        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">
+                            <label style="font-size:0.85rem;display:inline-flex;align-items:center;gap:6px;"><input type="checkbox" id="hf-page-num" checked> Page X of Y</label>
+                            <label style="font-size:0.85rem;">Size: <input type="number" id="hf-font-size" value="10" min="6" max="36" class="glass-input" style="width:60px;"></label>
+                            <label style="font-size:0.85rem;">Color: <input type="color" id="hf-color" value="#333333"></label>
+                        </div>
+                        <button type="button" id="btn-process-hf" class="glass-btn primary" style="width:100%;">Apply Header &amp; Footer</button>
+                    </div>
+                    <button class="glass-btn secondary btn-back-home" style="margin-top:20px;">Back to Home</button>
+                </div>
+            </section>
+
+            <!-- EDIT METADATA SECTION -->
+            <section id="edit-metadata-section" class="glass-content full-width flex-center hidden">
+                <div class="center-box">
+                    <h2><i class="fa-solid fa-tags"></i> Edit PDF Metadata</h2>
+                    <div class="upload-zone" id="emeta-drop-zone">
+                        <i class="fa-solid fa-tags"></i>
+                        <p>Drop PDF to edit or strip metadata</p>
+                        <input type="file" id="emeta-upload-input" accept=".pdf" hidden>
+                    </div>
+                    <div id="emeta-options" class="hidden glass-panel" style="width:100%;max-width:440px;padding:20px;text-align:left;">
+                        <label style="font-size:0.85rem;color:var(--text-muted);">Title</label>
+                        <input type="text" id="emeta-title" class="glass-input" style="width:100%;margin:4px 0 10px;">
+                        <label style="font-size:0.85rem;color:var(--text-muted);">Author</label>
+                        <input type="text" id="emeta-author" class="glass-input" style="width:100%;margin:4px 0 10px;">
+                        <label style="font-size:0.85rem;color:var(--text-muted);">Subject</label>
+                        <input type="text" id="emeta-subject" class="glass-input" style="width:100%;margin:4px 0 10px;">
+                        <label style="font-size:0.85rem;color:var(--text-muted);">Keywords (comma-separated)</label>
+                        <input type="text" id="emeta-keywords" class="glass-input" style="width:100%;margin:4px 0 14px;">
+                        <div style="display:flex;gap:10px;">
+                            <button type="button" id="btn-save-emeta" class="glass-btn primary" style="flex:1;">Save Metadata</button>
+                            <button type="button" id="btn-clear-emeta" class="glass-btn danger">Strip All</button>
+                        </div>
+                    </div>
+                    <button class="glass-btn secondary btn-back-home" style="margin-top:20px;">Back to Home</button>
+                </div>
+            </section>
+
+            <!-- CROP MARGINS SECTION -->
+            <section id="crop-margins-section" class="glass-content full-width flex-center hidden">
+                <div class="center-box">
+                    <h2><i class="fa-solid fa-crop-simple"></i> Crop PDF Margins</h2>
+                    <div class="upload-zone" id="cmargin-drop-zone">
+                        <i class="fa-solid fa-crop-simple"></i>
+                        <p>Drop PDF to trim white margins</p>
+                        <input type="file" id="cmargin-upload-input" accept=".pdf" hidden>
+                    </div>
+                    <div id="cmargin-options" class="hidden glass-panel" style="width:100%;max-width:420px;padding:20px;">
+                        <div id="cmargin-file-info" class="file-info-bar" style="display:none;margin-bottom:12px;"></div>
+                        <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:10px;">Enter trim amount in points (72 pt = 1 inch). Lossless!</p>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left;">
+                            <label style="font-size:0.82rem;">Top (pt)<input type="number" id="cmargin-top" value="36" min="0" class="glass-input" style="width:100%;margin-top:4px;"></label>
+                            <label style="font-size:0.82rem;">Bottom (pt)<input type="number" id="cmargin-bottom" value="36" min="0" class="glass-input" style="width:100%;margin-top:4px;"></label>
+                            <label style="font-size:0.82rem;">Left (pt)<input type="number" id="cmargin-left" value="36" min="0" class="glass-input" style="width:100%;margin-top:4px;"></label>
+                            <label style="font-size:0.82rem;">Right (pt)<input type="number" id="cmargin-right" value="36" min="0" class="glass-input" style="width:100%;margin-top:4px;"></label>
+                        </div>
+                        <button type="button" id="btn-process-cmargin" class="glass-btn primary" style="width:100%;margin-top:14px;">Crop Margins</button>
+                    </div>
+                    <button class="glass-btn secondary btn-back-home" style="margin-top:20px;">Back to Home</button>
+                </div>
+            </section>
+
             <!-- EDITOR WORKSPACE -->
             <div id="editor-workspace" class="workspace-container hidden">
                 <div class="upload-zone" id="pdf-drop-zone">
@@ -1559,6 +1749,7 @@
     <!-- Scripts -->
     <script src="advanced-tools.js?v=8"></script>
     <script src="pdf-manager.js?v=13"></script>
+    <script src="extra-tools.js?v=1"></script>
 
     <!-- Rotate radio sync & PWA registration -->
     <script>

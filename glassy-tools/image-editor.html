@@ -256,6 +256,31 @@
                             <h2>Add Text to Image</h2>
                             <p>Styled text with live preview</p>
                         </div>
+                        <div class="tool-card large" id="img-card-passport">
+                            <i class="fa-solid fa-id-card icon-large"></i>
+                            <h2>Passport Sheet</h2>
+                            <p>A4 / 4×6 printable grid</p>
+                        </div>
+                        <div class="tool-card large" id="img-card-joiner">
+                            <i class="fa-solid fa-signature icon-large"></i>
+                            <h2>Photo + Signature</h2>
+                            <p>Join for SSC / UPSC forms</p>
+                        </div>
+                        <div class="tool-card large" id="img-card-qr">
+                            <i class="fa-solid fa-qrcode icon-large"></i>
+                            <h2>QR Code Generator</h2>
+                            <p>URL, WiFi &amp; UPI QR</p>
+                        </div>
+                        <div class="tool-card large" id="img-card-exif">
+                            <i class="fa-solid fa-user-shield icon-large"></i>
+                            <h2>EXIF Stripper</h2>
+                            <p>Remove GPS &amp; camera info</p>
+                        </div>
+                        <div class="tool-card large" id="img-card-collage">
+                            <i class="fa-solid fa-border-all icon-large"></i>
+                            <h2>Collage Maker</h2>
+                            <p>Join 2–4 photos cleanly</p>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -803,6 +828,146 @@
                 </div>
             </section>
 
+            <!-- PASSPORT PHOTO SHEET MAKER -->
+            <section id="img-passport-section" class="glass-content full-width flex-center hidden img-tool-section">
+                <div class="center-box" style="max-width:780px;">
+                    <h2><i class="fa-solid fa-id-card" style="color:#00e5ff;"></i> Passport Photo Sheet Maker</h2>
+                    <div class="upload-zone" id="pp-drop-zone">
+                        <i class="fa-regular fa-image"></i>
+                        <p>Drop 1 passport photo to build printable sheet</p>
+                        <input type="file" id="pp-input" accept="image/*" hidden>
+                    </div>
+                    <div id="pp-workspace" class="hidden" style="width:100%;margin-top:14px;">
+                        <div class="glass-panel" style="padding:16px;display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center;">
+                            <select id="pp-sheet-preset" class="glass-select" style="width:auto;">
+                                <option value="4x6-8" selected>4×6" Sheet — 8 Photos</option>
+                                <option value="a4-6">A4 Sheet — 6 Photos</option>
+                                <option value="a4-12">A4 Sheet — 12 Photos</option>
+                                <option value="a4-30">A4 Sheet — 30 Photos</option>
+                            </select>
+                            <label style="color:#fff;display:inline-flex;align-items:center;gap:6px;"><input type="checkbox" id="pp-cut-lines" checked> Cut lines</label>
+                            <button type="button" id="btn-download-passport" class="glass-btn primary"><i class="fa-solid fa-download"></i> Download Sheet (300 DPI)</button>
+                        </div>
+                        <div style="margin-top:14px;text-align:center;">
+                            <canvas id="pp-preview-canvas" style="max-width:100%;border-radius:10px;background:#fff;"></canvas>
+                        </div>
+                    </div>
+                    <button class="glass-btn secondary btn-back-img-home" style="margin-top:20px;"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                </div>
+            </section>
+
+            <!-- PHOTO + SIGNATURE JOINER -->
+            <section id="img-joiner-section" class="glass-content full-width flex-center hidden img-tool-section">
+                <div class="center-box" style="max-width:700px;">
+                    <h2><i class="fa-solid fa-signature" style="color:#00e5ff;"></i> Photo + Signature Joiner</h2>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;margin-top:10px;">
+                        <div class="upload-zone" id="joiner-photo-drop" style="padding:20px 12px;">
+                            <i class="fa-solid fa-user"></i>
+                            <p id="joiner-photo-label">Upload Photo</p>
+                            <input type="file" id="joiner-photo-input" accept="image/*" hidden>
+                        </div>
+                        <div class="upload-zone" id="joiner-sig-drop" style="padding:20px 12px;">
+                            <i class="fa-solid fa-signature"></i>
+                            <p id="joiner-sig-label">Upload Signature</p>
+                            <input type="file" id="joiner-sig-input" accept="image/*" hidden>
+                        </div>
+                    </div>
+                    <div id="joiner-workspace" class="hidden glass-panel" style="width:100%;padding:18px;margin-top:14px;">
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+                            <input type="text" id="joiner-name" class="glass-input" placeholder="Name (optional)" style="flex:1;min-width:120px;">
+                            <input type="text" id="joiner-date" class="glass-input" placeholder="Date (e.g. 31/12/2026)" style="flex:1;min-width:120px;">
+                            <input type="number" id="joiner-max-kb" class="glass-input" placeholder="Max KB (e.g. 50)" style="width:130px;">
+                        </div>
+                        <div style="text-align:center;margin-bottom:12px;">
+                            <canvas id="joiner-canvas" style="max-width:260px;width:100%;border-radius:8px;background:#fff;"></canvas>
+                        </div>
+                        <button type="button" id="btn-download-joiner" class="glass-btn primary" style="width:100%;"><i class="fa-solid fa-download"></i> Download Combined JPG</button>
+                    </div>
+                    <button class="glass-btn secondary btn-back-img-home" style="margin-top:20px;"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                </div>
+            </section>
+
+            <!-- QR CODE GENERATOR -->
+            <section id="img-qr-section" class="glass-content full-width flex-center hidden img-tool-section">
+                <div class="center-box" style="max-width:520px;">
+                    <h2><i class="fa-solid fa-qrcode" style="color:#00e5ff;"></i> QR Code Generator</h2>
+                    <div class="glass-panel" style="width:100%;padding:20px;text-align:left;margin-top:12px;">
+                        <label style="font-size:0.85rem;color:#a5b4fc;">QR Type</label>
+                        <select id="qr-type" class="glass-select" style="width:100%;margin:4px 0 12px;">
+                            <option value="text" selected>URL / Text</option>
+                            <option value="wifi">WiFi Login</option>
+                            <option value="upi">UPI Payment</option>
+                        </select>
+                        <div id="qr-field-text">
+                            <input type="text" id="qr-text-input" class="glass-input" style="width:100%;" placeholder="https://example.com or any text">
+                        </div>
+                        <div id="qr-field-wifi" class="hidden">
+                            <input type="text" id="qr-wifi-ssid" class="glass-input" style="width:100%;margin-bottom:8px;" placeholder="WiFi Name (SSID)">
+                            <input type="text" id="qr-wifi-pass" class="glass-input" style="width:100%;" placeholder="WiFi Password">
+                        </div>
+                        <div id="qr-field-upi" class="hidden">
+                            <input type="text" id="qr-upi-id" class="glass-input" style="width:100%;margin-bottom:8px;" placeholder="UPI ID (e.g. name@upi)">
+                            <input type="text" id="qr-upi-name" class="glass-input" style="width:100%;margin-bottom:8px;" placeholder="Payee Name">
+                            <input type="number" id="qr-upi-amount" class="glass-input" style="width:100%;" placeholder="Amount in INR (optional)">
+                        </div>
+                        <div style="display:flex;gap:12px;align-items:center;margin:12px 0;flex-wrap:wrap;">
+                            <label style="font-size:0.82rem;">Size: <select id="qr-size" class="glass-select" style="width:auto;"><option value="256">256px</option><option value="512" selected>512px</option><option value="1024">1024px</option></select></label>
+                            <label style="font-size:0.82rem;">FG: <input type="color" id="qr-fg" value="#000000"></label>
+                            <label style="font-size:0.82rem;">BG: <input type="color" id="qr-bg" value="#ffffff"></label>
+                        </div>
+                        <button type="button" id="btn-generate-qr" class="glass-btn primary" style="width:100%;"><i class="fa-solid fa-qrcode"></i> Generate QR</button>
+                    </div>
+                    <div id="qr-result" class="hidden glass-panel" style="width:100%;padding:20px;margin-top:14px;text-align:center;">
+                        <canvas id="qr-canvas" style="max-width:260px;width:100%;border-radius:10px;"></canvas>
+                        <button type="button" id="btn-download-qr" class="glass-btn primary" style="width:100%;margin-top:12px;"><i class="fa-solid fa-download"></i> Download PNG</button>
+                    </div>
+                    <button class="glass-btn secondary btn-back-img-home" style="margin-top:20px;"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                </div>
+            </section>
+
+            <!-- EXIF / PRIVACY STRIPPER -->
+            <section id="img-exif-section" class="glass-content full-width flex-center hidden img-tool-section">
+                <div class="center-box">
+                    <h2><i class="fa-solid fa-user-shield" style="color:#00e5ff;"></i> Image Privacy Cleaner</h2>
+                    <p style="color:#a5b4fc;font-size:0.9rem;margin-bottom:12px;">Removes GPS location, camera model, date &amp; hidden EXIF metadata.</p>
+                    <div class="upload-zone" id="exif-drop-zone">
+                        <i class="fa-solid fa-user-shield"></i>
+                        <p>Drop image to strip metadata &amp; auto-download clean copy</p>
+                        <input type="file" id="exif-input" accept="image/*" hidden>
+                    </div>
+                    <p id="exif-info" class="hidden" style="color:#6ee7b7;margin-top:12px;font-size:0.9rem;"></p>
+                    <button class="glass-btn secondary btn-back-img-home" style="margin-top:20px;"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                </div>
+            </section>
+
+            <!-- IMAGE COLLAGE MAKER -->
+            <section id="img-collage-section" class="glass-content full-width flex-center hidden img-tool-section">
+                <div class="center-box" style="max-width:780px;">
+                    <h2><i class="fa-solid fa-border-all" style="color:#00e5ff;"></i> Image Collage Maker</h2>
+                    <div class="upload-zone" id="collage-drop-zone">
+                        <i class="fa-solid fa-images"></i>
+                        <p>Drop 2 to 4 photos to create a collage</p>
+                        <input type="file" id="collage-input" accept="image/*" multiple hidden>
+                    </div>
+                    <div id="collage-workspace" class="hidden" style="width:100%;margin-top:14px;">
+                        <div class="glass-panel" style="padding:14px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center;">
+                            <select id="collage-layout" class="glass-select" style="width:auto;">
+                                <option value="grid" selected>2×2 Grid</option>
+                                <option value="row">Side by Side</option>
+                                <option value="col">Vertical Stack</option>
+                            </select>
+                            <label style="color:#fff;font-size:0.85rem;">Gap: <input type="range" id="collage-gap" min="0" max="40" value="12"></label>
+                            <label style="color:#fff;font-size:0.85rem;">BG: <input type="color" id="collage-bg" value="#ffffff"></label>
+                            <button type="button" id="btn-download-collage" class="glass-btn primary"><i class="fa-solid fa-download"></i> Download Collage</button>
+                        </div>
+                        <div style="margin-top:14px;text-align:center;">
+                            <canvas id="collage-canvas" style="max-width:100%;border-radius:10px;"></canvas>
+                        </div>
+                    </div>
+                    <button class="glass-btn secondary btn-back-img-home" style="margin-top:20px;"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                </div>
+            </section>
+
 
 
 
@@ -820,7 +985,9 @@
     </div>
 
     <!-- Scripts -->
+    <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
     <script src="image-tools.js?v=4"></script>
+    <script src="extra-image-tools.js?v=1"></script>
     <script>
         document.getElementById('img-tool-search')?.addEventListener('input', (e) => {
             const q = e.target.value.trim().toLowerCase();
