@@ -7,13 +7,13 @@ EdityourPDF (developed by Atul) is a browser-based web application providing a f
 ## Dedicated Web Applications & Tool URLs
 
 - [Main PDF Editor Dashboard](https://atul3456.github.io/EdityourPDF/glassy-tools/index.html): Full PDF Editor and 25+ PDF Tools.
-- [Merge PDF Tool](https://atul3456.github.io/EdityourPDF/glassy-tools/merge-pdf.html): Dedicated tool to combine and join PDF files privately.
-- [Compress PDF Tool](https://atul3456.github.io/EdityourPDF/glassy-tools/compress-pdf.html): Dedicated tool to shrink PDF file size to exact MB/KB targets.
-- [PDF to Word Converter](https://atul3456.github.io/EdityourPDF/glassy-tools/pdf-to-word.html): Dedicated tool to convert PDF to editable DOCX format.
-- [PDF OCR Tool](https://atul3456.github.io/EdityourPDF/glassy-tools/pdf-ocr.html): Dedicated Web Worker OCR engine to extract text from scanned PDFs.
-- [Image Editor Studio](https://atul3456.github.io/EdityourPDF/glassy-tools/image-editor.html): Browser-based Image Editing Studio.
-- [Help & FAQ](https://atul3456.github.io/EdityourPDF/glassy-tools/help.html): User guide and privacy guarantees.
-- [About EdityourPDF](https://atul3456.github.io/EdityourPDF/glassy-tools/about.html): Creator information and project mission.
+- [Merge PDF Tool](https://atul3456.github.io/EdityourPDF/glassy-tools/pages/merge-pdf.html): Dedicated tool to combine and join PDF files privately.
+- [Compress PDF Tool](https://atul3456.github.io/EdityourPDF/glassy-tools/pages/compress-pdf.html): Dedicated tool to shrink PDF file size to exact MB/KB targets.
+- [PDF to Word Converter](https://atul3456.github.io/EdityourPDF/glassy-tools/pages/pdf-to-word.html): Dedicated tool to convert PDF to editable DOCX format.
+- [PDF OCR Tool](https://atul3456.github.io/EdityourPDF/glassy-tools/pages/pdf-ocr.html): Dedicated Web Worker OCR engine to extract text from scanned PDFs.
+- [Image Editor Studio](https://atul3456.github.io/EdityourPDF/glassy-tools/pages/image-editor.html): Browser-based Image Editing Studio.
+- [Help & FAQ](https://atul3456.github.io/EdityourPDF/glassy-tools/pages/help.html): User guide and privacy guarantees.
+- [About EdityourPDF](https://atul3456.github.io/EdityourPDF/glassy-tools/pages/about.html): Creator information and project mission.
 
 ## Key Features & Value Proposition
 

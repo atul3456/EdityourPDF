@@ -2,20 +2,20 @@ const CACHE_NAME = 'edityourpdf-v29';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './image-editor.html',
-  './style.css',
-  './config.js',
-  './theme.js',
-  './pdf-manager.js',
-  './edit-text-layer.js',
-  './real-eraser.js',
-  './extra-tools.js',
-  './advanced-tools.js',
-  './image-tools.js',
-  './extra-image-tools.js',
+  './pages/image-editor.html',
+  './css/style.css',
+  './js/config.js',
+  './js/theme.js',
+  './js/pdf-manager.js',
+  './js/edit-text-layer.js',
+  './js/real-eraser.js',
+  './js/extra-tools.js',
+  './js/advanced-tools.js',
+  './js/image-tools.js',
+  './js/extra-image-tools.js',
   './manifest.json',
-  './favicon-48.png',
-  './favicon-192.png'
+  './assets/images/favicon-96.png',
+  './assets/images/favicon-192.png'
 ];
 
 self.addEventListener('install', (event) => {

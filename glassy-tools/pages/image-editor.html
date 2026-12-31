@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="keywords"
+        content="free online image editor, crop image, resize image, photo filters, image converter, png to jpg, webp converter, privacy image editor">
+    <meta name="author" content="Atul">
+    <meta name="theme-color" content="#1cb5e0">
+    <link rel="manifest" href="../manifest.json">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://atul3456.github.io/EdityourPDF/glassy-tools/pages/image-editor.html">
+    <title>Free Online Image Editor - EdityourPDF (Crop, Resize, Filters, Convert)</title>
+    <meta name="description"
+        content="Free online browser image editor: crop, resize, rotate, adjust brightness/contrast, apply filters, and convert format (PNG, JPG, WebP). 100% private.">
+    <meta property="og:title" content="Free Online Image Editor - EdityourPDF">
+    <meta property="og:description"
+        content="Crop, resize, adjust colors, apply filters, and convert images online for free. 100% client-side privacy.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://atul3456.github.io/EdityourPDF/glassy-tools/pages/image-editor.html">
+    <meta property="og:site_name" content="EdityourPDF">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Free Online Image Editor - EdityourPDF">
+    <meta name="twitter:description"
+        content="Edit photos and images directly in your browser with zero server uploads. Fast, free, and private.">
+
+    <!-- Schema.org JSON-LD Structured Data for Search Engines & LLMs -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "EdityourPDF Image Editor",
+      "url": "https://atul3456.github.io/EdityourPDF/glassy-tools/pages/image-editor.html",
+      "description": "Browser-based image editor for cropping, resizing, color adjustment, filters, and image format conversion.",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "All (Web Browser)",
+      "author": {
+        "@type": "Person",
+        "name": "Atul"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0.00",
+        "priceCurrency": "USD"
+      }
+    }
+    </script>
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📄</text></svg>">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;600;700&family=Outfit:wght@300;400;600;700&family=Poppins:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- PDF Lib (Cantoo fork for Encryption) -->
+    <script defer src="https://unpkg.com/@cantoo/pdf-lib/dist/pdf-lib.min.js"></script>
+    <script defer src="https://unpkg.com/@pdf-lib/fontkit@0.0.4"></script>
+    <!-- PDF.js -->
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>window.addEventListener('DOMContentLoaded', () => { if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; });</script>
+    <!-- PPTX Gen -->
+    <script defer src="https://cdn.jsdelivr.net/gh/gitbrent/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+    <!-- Docx -->
+    <script defer src="https://unpkg.com/docx@7.1.0/build/index.js"></script>
+    <!-- Tesseract.js for Client-Side OCR -->
+    <script defer src='https://unpkg.com/tesseract.js@v2.1.0/dist/tesseract.min.js'></script>
+    <!-- JSZip for multi-file downloads -->
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <!-- Markdown Parser -->
+    <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script defer src="../js/config.js"></script>
+    <link rel="stylesheet" href="../css/style.css?v=28">
+    <link rel="icon" type="image/png" sizes="48x48" href="../assets/images/favicon-48.png">
+    <link rel="icon" type="image/png" sizes="96x96" href="../assets/images/favicon-96.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="../assets/images/favicon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../assets/images/apple-touch-icon.png">
+    <link rel="shortcut icon" href="../assets/images/favicon-48.png">
+    <meta property="og:image" content="https://atul3456.github.io/EdityourPDF/glassy-tools/assets/images/favicon-512.png">
+</head>
+
+<body>
+
+    <div class="background-mesh">
+        <div class="mesh-1"></div>
+        <div class="mesh-2"></div>
+        <div class="mesh-3"></div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <div class="app-container">
+
+        <!-- Main Content (Full Width) -->
+        <main class="glass-content full-width">
+
+            <!-- ===== SITE NAVBAR ===== -->
+            <nav class="site-navbar" id="site-navbar">
+                <div class="navbar-inner">
+                    <!-- Brand -->
+                    <a href="../index.html" class="navbar-brand" id="nav-brand">
+                        <img src="../assets/images/favicon-96.png" alt="EdityourPDF" class="site-logo-img" width="30" height="30">
+                        <span>EdityourPDF</span>
+                    </a>
+
+                    <!-- Desktop Links -->
+                    <div class="navbar-links">
+                        <a href="../index.html" class="nav-link" id="nav-pdf-tools">
+                            <i class="fa-solid fa-file-pdf"></i> PDF Tools
+                        </a>
+                        <a href="image-editor.html" class="nav-link nav-link-highlight" id="nav-img-editor">
+                            <i class="fa-solid fa-image"></i> Image Editor
+                        </a>
+                        <a href="about.html" class="nav-link" id="nav-about">
+                            <i class="fa-solid fa-circle-info"></i> About
+                        </a>
+                        <a href="help.html" class="nav-link" id="nav-help">
+                            <i class="fa-solid fa-circle-question"></i> Help
+                        </a>
+                        <a href="feedback.html" class="nav-link" id="nav-feedback">
+                            <i class="fa-solid fa-comment-dots"></i> Feedback
+                        </a>
+                        <a href="donate.html" class="nav-link nav-link-donate" id="nav-donate">
+                            <i class="fa-solid fa-heart"></i> Donate
+                        </a>
+                        <!-- Support Dropdown -->
+                        <div class="nav-dropdown-wrap">
+                            <button class="nav-link nav-support-btn" id="nav-support-btn">
+                                <i class="fa-solid fa-share-nodes"></i> Support <i class="fa-solid fa-chevron-down"
+                                    style="font-size:0.7rem;margin-left:3px;"></i>
+                            </button>
+                            <div class="nav-dropdown" id="nav-support-dropdown">
+                                <a href="https://www.instagram.com" target="_blank" class="dropdown-item"><i
+                                        class="fa-brands fa-instagram" style="color:#e1306c;"></i> Instagram</a>
+                                <a href="https://www.facebook.com" target="_blank" class="dropdown-item"><i
+                                        class="fa-brands fa-facebook" style="color:#1877f2;"></i> Facebook</a>
+                                <a href="https://www.youtube.com" target="_blank" class="dropdown-item"><i
+                                        class="fa-brands fa-youtube" style="color:#ff0000;"></i> YouTube</a>
+                                <a href="https://www.twitter.com" target="_blank" class="dropdown-item"><i
+                                        class="fa-brands fa-x-twitter" style="color:#fff;"></i> Twitter / X</a>
+                                <a href="https://www.whatsapp.com" target="_blank" class="dropdown-item"><i
+                                        class="fa-brands fa-whatsapp" style="color:#25d366;"></i> WhatsApp</a>
+                                <a href="https://www.telegram.org" target="_blank" class="dropdown-item"><i
+                                        class="fa-brands fa-telegram" style="color:#229ed9;"></i> Telegram</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hamburger (mobile) -->
+                    <button class="nav-hamburger" id="nav-hamburger" aria-label="Open menu">
+                        <span></span><span></span><span></span>
+                    </button>
+                </div>
+            </nav>
+
+            <!-- Mobile Drawer Overlay -->
+            <div class="nav-drawer-overlay" id="nav-drawer-overlay"></div>
+
+            <!-- Mobile Drawer -->
+            <div class="nav-drawer" id="nav-drawer">
+                <div class="drawer-header">
+                    <span class="drawer-brand"><img src="../assets/images/favicon-96.png" alt="EdityourPDF" class="site-logo-img drawer-logo-img" width="26" height="26"> EdityourPDF</span>
+                    <button class="drawer-close" id="nav-drawer-close">✕</button>
+                </div>
+                <div class="drawer-links">
+                    <a href="../index.html" class="drawer-link" id="drawer-pdf-tools"><i class="fa-solid fa-file-pdf"></i>
+                        PDF
+                        Tools</a>
+                    <a href="image-editor.html" class="drawer-link" id="drawer-img-editor"><i
+                            class="fa-solid fa-image"></i> Image
+                        Editor</a>
+                    <div class="drawer-divider"></div>
+                    <a href="about.html" class="drawer-link" id="drawer-about"><i class="fa-solid fa-circle-info"></i>
+                        About
+                        Us</a>
+                    <a href="help.html" class="drawer-link" id="drawer-help"><i class="fa-solid fa-circle-question"></i>
+                        Help</a>
+                    <a href="feedback.html" class="drawer-link" id="drawer-feedback"><i
+                            class="fa-solid fa-comment-dots"></i>
+                        Feedback</a>
+                    <a href="donate.html" class="drawer-link nav-link-donate" id="drawer-donate"><i
+                            class="fa-solid fa-heart"></i>
+                        Donate Us</a>
+                    <div class="drawer-divider"></div>
+                    <p class="drawer-section-title">Follow Us</p>
+                    <div class="drawer-social">
+                        <a href="https://www.instagram.com" target="_blank" class="social-chip"><i
+                                class="fa-brands fa-instagram"></i></a>
+                        <a href="https://www.facebook.com" target="_blank" class="social-chip"><i
+                                class="fa-brands fa-facebook"></i></a>
+                        <a href="https://www.youtube.com" target="_blank" class="social-chip"><i
+                                class="fa-brands fa-youtube"></i></a>
+                        <a href="https://www.twitter.com" target="_blank" class="social-chip"><i
+                                class="fa-brands fa-x-twitter"></i></a>
+                        <a href="https://www.whatsapp.com" target="_blank" class="social-chip"><i
+                                class="fa-brands fa-whatsapp"></i></a>
+                        <a href="https://www.telegram.org" target="_blank" class="social-chip"><i
+                                class="fa-brands fa-telegram"></i></a>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- ===== IMAGE EDITOR DASHBOARD ===== -->
+            <section id="img-editor-dashboard" class="glass-content full-width flex-center">
+                <div style="width:100%;max-width:1200px;">
+                    <div style="text-align:center;margin-bottom:1.5rem;">
+                        <h2
+                            style="font-size:2rem;background:linear-gradient(135deg,#00e5ff,#ff0076);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">
+                            🖼️ Image Editor Tools</h2>
+                        <p style="color:#a5b4fc;">Professional image tools — all in your browser, no upload needed.</p>
+                        <div class="tool-search-wrap" style="margin:16px auto 0;">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="img-tool-search" placeholder="Search image tools (e.g. crop, compress, resize)..." autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="home-grid" style="flex-wrap:wrap;justify-content:center;">
+                        <div class="tool-card large" id="img-card-compress">
+                            <i class="fa-solid fa-compress icon-large"></i>
+                            <h2>Compress Image</h2>
+                            <p>Reduce to exact KB/MB</p>
+                        </div>
+                        <div class="tool-card large" id="img-card-enhance">
+                            <i class="fa-solid fa-wand-sparkles icon-large"></i>
+                            <h2>Enhance Image</h2>
+                            <p>Brightness, contrast, sharpness</p>
+                        </div>
+                        <div class="tool-card large" id="img-card-edit">
+                            <i class="fa-solid fa-pen-to-square icon-large"></i>
+                            <h2>Edit Image</h2>
+                            <p>Crop, draw, text overlay</p>
+                        </div>
+                        <div class="tool-card large" id="img-card-resize">
+                            <i class="fa-solid fa-maximize icon-large"></i>
+                            <h2>Resize Image</h2>
+                            <p>Resize by px or percentage</p>
+                        </div>
+                        <div class="tool-card large" id="img-card-convert">
+                            <i class="fa-solid fa-arrows-rotate icon-large"></i>
+                            <h2>Convert Image</h2>
+                            <p>JPG ↔ PNG ↔ WebP ↔ BMP</p>
+                        </div>
+                        <div class="tool-card large" id="img-card-watermark">
+                            <i class="fa-solid fa-droplet icon-large"></i>
+                            <h2>Watermark Image</h2>
+                            <p>Add text watermark</p>
+                        </div>
+                        <div class="tool-card large" id="img-card-rotate">
+                            <i class="fa-solid fa-rotate icon-large"></i>
+                            <h2>Rotate &amp; Flip</h2>
+                            <p>Rotate 90°/180°, flip H/V</p>
+                        </div>
+
+                        <div class="tool-card large" id="img-card-addtext">
+                            <i class="fa-solid fa-font icon-large"></i>
+                            <h2>Add Text to Image</h2>
+                            <p>Styled text with live preview</p>
+                        </div>
+                        <div class="tool-card large" id="img-card-passport">
+                            <i class="fa-solid fa-id-card icon-large"></i>
+                            <h2>Passport Sheet</h2>
+                            <p>A4 / 4×6 printable grid</p>
+                        </div>
+                        <div class="tool-card large" id="img-card-joiner">
+                            <i class="fa-solid fa-signature icon-large"></i>
+                            <h2>Photo + Signature</h2>
+                            <p>Join for SSC / UPSC forms</p>
+                        </div>
+                        <div class="tool-card large" id="img-card-qr">
+                            <i class="fa-solid fa-qrcode icon-large"></i>
+                            <h2>QR Code Generator</h2>
+                            <p>URL, WiFi &amp; UPI QR</p>
+                        </div>
+                        <div class="tool-card large" id="img-card-exif">
+                            <i class="fa-solid fa-user-shield icon-large"></i>
+                            <h2>EXIF Stripper</h2>
+                            <p>Remove GPS &amp; camera info</p>
+                        </div>
+                        <div class="tool-card large" id="img-card-collage">
+                            <i class="fa-solid fa-border-all icon-large"></i>
+                            <h2>Collage Maker</h2>
+                            <p>Join 2–4 photos cleanly</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== IMAGE TOOL SECTIONS ===== -->
+
+            <!-- IMG COMPRESS -->
+            <section id="img-compress-section" class="glass-content full-width flex-center hidden img-tool-section">
+                <div class="center-box">
+                    <h2><i class="fa-solid fa-compress" style="color:#00e5ff;"></i> Compress Image</h2>
+                    <p style="color:#a5b4fc;font-size:0.9rem;margin-bottom:15px;">Target an exact file size in KB or MB
+                        using smart quality adjustment.</p>
+                    <div class="upload-zone" id="img-compress-drop-zone">
+                        <i class="fa-solid fa-image"></i>
+                        <p>Drop image here or tap to select</p>
+                        <input type="file" id="img-compress-input" accept="image/*" hidden>
+                    </div>
+                    <div id="img-compress-file-info"
+                        style="display:none;color:#a5b4fc;margin-top:10px;font-size:0.9rem;"></div>
+                    <div id="img-compress-options" class="hidden glass-panel"
+                        style="padding:20px;width:100%;max-width:420px;margin-top:15px;">
+                        <h4>Target File Size</h4>
+                        <div class="preset-chips-row">
+                            <button type="button" class="chip-action-btn" data-img-comp-val="20" data-img-comp-unit="KB">20 KB</button>
+                            <button type="button" class="chip-action-btn" data-img-comp-val="50" data-img-comp-unit="KB">50 KB</button>
+                            <button type="button" class="chip-action-btn" data-img-comp-val="100" data-img-comp-unit="KB">100 KB</button>
+                            <button type="button" class="chip-action-btn" data-img-comp-val="200" data-img-comp-unit="KB">200 KB</button>
+                            <button type="button" class="chip-action-btn" data-img-comp-val="500" data-img-comp-unit="KB">500 KB</button>
+                        </div>
+                        <div style="display:flex;gap:10px;margin:12px 0;">
+                            <input type="number" id="img-compress-target-val" placeholder="e.g. 200" class="glass-input"
+                                style="flex:1;">
+                            <select id="img-compress-target-unit" class="glass-select" style="width:90px;">
+                                <option value="KB">KB</option>
+                                <option value="MB">MB</option>
+                            </select>
+                        </div>
+                        <div id="img-compress-spinner" class="spinner hidden" style="margin:10px auto;"></div>
+                        <div id="img-compress-status"
+                            style="display:none;color:#a5b4fc;font-size:0.9rem;margin-bottom:10px;"></div>
+                        <button id="btn-process-img-compress" class="glass-btn primary" style="width:100%;"><i
+                                class="fa-solid fa-compress"></i> Compress Now</button>
+                    </div>
+                    <button class="glass-btn secondary btn-back-img-home" style="margin-top:20px;"><i
+                            class="fa-solid fa-arrow-left"></i> Back</button>
+                </div>
+            </section>
+
+            <!-- IMG ENHANCE -->
+            <section id="img-enhance-section" class="glass-content full-width flex-center hidden img-tool-section">
+                <div class="center-box" style="max-width:750px;">
+                    <h2><i class="fa-solid fa-wand-sparkles" style="color:#00e5ff;"></i> Enhance Image</h2>
+                    <div class="upload-zone" id="img-enhance-drop-zone">
+                        <i class="fa-regular fa-image"></i>
+                        <p>Drop image or tap to select</p>
+                        <input type="file" id="img-enhance-input" accept="image/*" hidden>
+                    </div>
+                    <div id="img-enhance-preview" class="hidden" style="margin-top:15px;width:100%;">
+                        <canvas id="img-enhance-canvas"
+                            style="width:100%;border-radius:12px;max-height:400px;object-fit:contain;"></canvas>
+                    </div>
+                    <div id="img-enhance-controls" class="hidden glass-panel"
+                        style="padding:20px;width:100%;margin-top:15px;">
+                        <div class="enhance-sliders">
+                            <div class="slider-row"><label>Brightness <span
+                                        id="enh-brightness-val">100%</span></label><input type="range"
+                                    id="enh-brightness" min="0" max="300" value="100" class="img-slider"></div>
+                            <div class="slider-row"><label>Contrast <span
+                                        id="enh-contrast-val">100%</span></label><input type="range" id="enh-contrast"
+                                    min="0" max="300" value="100" class="img-slider"></div>
+                            <div class="slider-row"><label>Saturation <span
+                                        id="enh-saturate-val">100%</span></label><input type="range" id="enh-saturate"
+                                    min="0" max="300" value="100" class="img-slider"></div>
+                            <div class="slider-row"><label>Sharpness <span id="enh-sharp-val">0%</span></label><input
+                                    type="range" id="enh-sharp" min="0" max="100" value="0" class="img-slider"></div>
+                            <div class="slider-row"><label>Sepia <span id="enh-sepia-val">0%</span></label><input
+                                    type="range" id="enh-sepia" min="0" max="100" value="0" class="img-slider"></div>
+                            <div class="slider-row"><label>Hue Rotate <span id="enh-hue-val">0°</span></label><input
+                                    type="range" id="enh-hue" min="0" max="360" value="0" class="img-slider"></div>
+                            <div class="slider-row"><label>Blur <span id="enh-blur-val">0px</span></label><input
+                                    type="range" id="enh-blur" min="0" max="20" value="0" class="img-slider"></div>
+                        </div>
+                        <div style="display:flex;gap:10px;margin-top:15px;flex-wrap:wrap;">
+                            <button id="btn-reset-enhance" class="glass-btn secondary" style="flex:1;"><i
+                                    class="fa-solid fa-rotate-left"></i> Reset</button>
+                            <button id="btn-download-enhance" class="glass-btn primary" style="flex:1;"><i
+                                    class="fa-solid fa-download"></i> Download</button>
+                        </div>
+                    </div>
+                    <button class="glass-btn secondary btn-back-img-home" style="margin-top:20px;"><i
+                            class="fa-solid fa-arrow-left"></i> Back</button>
+                </div>
+            </section>
+
+            <!-- IMG EDIT -->
+            <section id="img-edit-section" class="glass-content full-width flex-center hidden img-tool-section">
+                <div class="center-box" style="max-width:780px;">
+                    <h2><i class="fa-solid fa-pen-to-square" style="color:#00e5ff;"></i> Edit Image</h2>
+                    <div class="upload-zone" id="img-edit-drop-zone">
+                        <i class="fa-regular fa-image"></i>
+                        <p>Drop image or tap to select</p>
+                        <input type="file" id="img-edit-input" accept="image/*" hidden>
+                    </div>
+                    <div id="img-edit-workspace" class="hidden" style="width:100%;">
+                        <!-- Mode toolbar -->
+                        <div class="img-edit-toolbar">
+                            <button class="edit-mode-btn glass-btn secondary small" id="edit-mode-none"
+                                title="Select"><i class="fa-solid fa-arrow-pointer"></i></button>
+                            <button class="edit-mode-btn glass-btn secondary small" id="edit-mode-draw" title="Draw"><i
+                                    class="fa-solid fa-pen"></i> Draw</button>
+                            <button class="edit-mode-btn glass-btn secondary small" id="edit-mode-text"
+                                title="Add Text"><i class="fa-solid fa-font"></i> Text</button>
+                            <button class="edit-mode-btn glass-btn secondary small" id="edit-mode-crop" title="Crop"><i
+                                    class="fa-solid fa-crop-simple"></i> Crop</button>
+                            <button class="glass-btn secondary small" id="edit-rotate-cw" title="Rotate CW"><i
+                                    class="fa-solid fa-rotate-right"></i></button>
+                            <button class="glass-btn secondary small" id="edit-rotate-ccw" title="Rotate CCW"><i
+                                    class="fa-solid fa-rotate-left"></i></button>
+                            <button class="glass-btn secondary small" id="edit-flip-h" title="Flip Horizontal"><i
+                                    class="fa-solid fa-arrows-left-right"></i></button>
+                            <button class="glass-btn secondary small" id="edit-flip-v" title="Flip Vertical"><i
+                                    class="fa-solid fa-arrows-up-down"></i></button>
+                            <button class="glass-btn secondary small" id="edit-undo" title="Undo"><i
+                                    class="fa-solid fa-undo"></i></button>
+                            <button class="glass-btn secondary small" id="edit-reset" title="Reset"><i
+                                    class="fa-solid fa-trash-restore"></i> Reset</button>
+                        </div>
+                        <!-- Draw options -->
+                        <div id="edit-draw-options" class="hidden"
+                            style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;">
+                            <label style="color:#a5b4fc;font-size:0.85rem;">Color:</label>
+                            <input type="color" id="edit-draw-color" value="#ff0076">
+                            <label style="color:#a5b4fc;font-size:0.85rem;">Size:</label>
+                            <input type="range" id="edit-draw-size" min="1" max="40" value="4" style="width:100px;">
+                        </div>
+                        <!-- Text options -->
+                        <div id="edit-text-options" class="hidden"
+                            style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;">
+                            <input type="text" id="edit-text-content" placeholder="Your text..." class="glass-input"
+                                style="flex:1;min-width:120px;">
+                            <input type="color" id="edit-text-color-pick" value="#ffffff">
+                            <input type="range" id="edit-text-size-pick" min="12" max="120" value="32"
+                                style="width:80px;">
+                            <span id="edit-text-size-val" style="color:#a5b4fc;font-size:0.85rem;">32px</span>
+                        </div>
+                        <!-- Crop options -->
+                        <div id="edit-crop-options" class="hidden" style="padding:10px 0;">
+                            <!-- Ratio Presets Chips Bar -->
+                            <div class="crop-toolbar-row"
+                                style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+                                <span style="color:#a5b4fc;font-size:0.82rem;font-weight:600;margin-right:2px;"><i
+                                        class="fa-solid fa-shapes"></i> Ratio:</span>
+                                <button class="glass-btn primary small crop-ratio-btn" data-ratio="free"><i
+                                        class="fa-solid fa-expand"></i> Free</button>
+                                <button class="glass-btn secondary small crop-ratio-btn" data-ratio="1:1">⬜ 1:1</button>
+                                <button class="glass-btn secondary small crop-ratio-btn" data-ratio="16:9">📺
+                                    16:9</button>
+                                <button class="glass-btn secondary small crop-ratio-btn" data-ratio="9:16">📱
+                                    9:16</button>
+                                <button class="glass-btn secondary small crop-ratio-btn" data-ratio="4:3">🖼️
+                                    4:3</button>
+                                <button class="glass-btn secondary small crop-ratio-btn" data-ratio="3:4">📱
+                                    3:4</button>
+                                <button class="glass-btn secondary small crop-ratio-btn" data-ratio="4:5">📸
+                                    4:5</button>
+                                <button class="glass-btn secondary small crop-ratio-btn" data-ratio="1.414:1">📄
+                                    A4</button>
+                                <button class="glass-btn secondary small crop-ratio-btn" data-ratio="2:1">🎞️
+                                    2:1</button>
+                            </div>
+
+                            <!-- Fine Tuning Row (Numeric W x H in Px) -->
+                            <div
+                                style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px;background:rgba(255,255,255,0.04);padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.08);">
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <label for="crop-input-w"
+                                        style="color:#a5b4fc;font-size:0.82rem;font-weight:500;">W:</label>
+                                    <input type="number" id="crop-input-w" class="glass-input"
+                                        style="width:75px;padding:4px 8px;font-size:0.85rem;" min="10"
+                                        placeholder="Width">
+                                    <span style="color:#818cf8;font-size:0.8rem;">px</span>
+                                </div>
+                                <button id="crop-lock-ratio-btn" class="glass-btn secondary small"
+                                    title="Lock Aspect Ratio" style="padding:4px 10px;">
+                                    <i class="fa-solid fa-link" id="crop-lock-icon"></i>
+                                </button>
+                                <div style="display:flex;align-items:center;gap:6px;">
+                                    <label for="crop-input-h"
+                                        style="color:#a5b4fc;font-size:0.82rem;font-weight:500;">H:</label>
+                                    <input type="number" id="crop-input-h" class="glass-input"
+                                        style="width:75px;padding:4px 8px;font-size:0.85rem;" min="10"
+                                        placeholder="Height">
+                                    <span style="color:#818cf8;font-size:0.8rem;">px</span>
+                                </div>
+                                <div id="crop-info-bar"
+                                    style="color:#e0e7ff;font-size:0.82rem;font-weight:500;margin-left:auto;"></div>
+                                <button id="btn-crop-reset" class="glass-btn secondary small"><i
+                                        class="fa-solid fa-arrows-to-eye"></i> Full</button>
+                                <button id="btn-crop-apply" class="glass-btn primary small"><i
+                                        class="fa-solid fa-check"></i> Apply</button>
+                            </div>
+                        </div>
+                        <!-- Canvas and Crop Container -->
+                        <div class="img-canvas-scroll" style="position:relative;display:inline-block;">
+                            <canvas id="img-edit-canvas"
+                                style="max-width:100%;border-radius:10px;touch-action:none;"></canvas>
+                            <!-- Crop Overlay Wrapper -->
+                            <div id="img-crop-container" class="hidden"
+                                style="position:absolute;top:0;left:0;width:100%;height:100%;overflow:hidden;border-radius:10px;pointer-events:none;touch-action:none;user-select:none;">
+                                <!-- Dimming overlays -->
+                                <div class="crop-dim" id="crop-dim-top" style="pointer-events:auto;"></div>
+                                <div class="crop-dim" id="crop-dim-bottom" style="pointer-events:auto;"></div>
+                                <div class="crop-dim" id="crop-dim-left" style="pointer-events:auto;"></div>
+                                <div class="crop-dim" id="crop-dim-right" style="pointer-events:auto;"></div>
+                                <!-- Crop box -->
+                                <div id="crop-box-el"
+                                    style="position:absolute;border:2px solid #00e5ff;box-sizing:border-box;cursor:move;pointer-events:auto;">
+                                    <div class="crop-grid-line crop-grid-v1"></div>
+                                    <div class="crop-grid-line crop-grid-v2"></div>
+                                    <div class="crop-grid-line crop-grid-h1"></div>
+                                    <div class="crop-grid-line crop-grid-h2"></div>
+                                    <!-- Corner Brackets -->
+                                    <div class="crop-bracket crop-bracket-nw"></div>
+                                    <div class="crop-bracket crop-bracket-ne"></div>
+                                    <div class="crop-bracket crop-bracket-se"></div>
+                                    <div class="crop-bracket crop-bracket-sw"></div>
+                                    <!-- Drag Handles -->
+                                    <div class="crop-h" data-h="nw"></div>
+                                    <div class="crop-h" data-h="n"></div>
+                                    <div class="crop-h" data-h="ne"></div>
+                                    <div class="crop-h" data-h="e"></div>
+                                    <div class="crop-h" data-h="se"></div>
+                                    <div class="crop-h" data-h="s"></div>
+                                    <div class="crop-h" data-h="sw"></div>
+                                    <div class="crop-h" data-h="w"></div>
+                                    <!-- Floating Action Bar -->
+                                    <div id="crop-floating-toolbar" class="crop-floating-bar">
+                                        <button id="crop-float-apply" class="crop-float-btn apply"
+                                            title="Apply Crop (Enter)"><i class="fa-solid fa-check"></i> Apply</button>
+                                        <button id="crop-float-reset" class="crop-float-btn"
+                                            title="Reset Selection Box"><i
+                                                class="fa-solid fa-arrows-rotate"></i></button>
+                                        <button id="crop-float-max" class="crop-float-btn" title="Maximize Box"><i
+                                                class="fa-solid fa-expand"></i></button>
+                                        <button id="crop-float-cancel" class="crop-float-btn cancel"
+                                            title="Cancel Crop (Esc)"><i class="fa-solid fa-xmark"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
+                            <button id="btn-download-edit" class="glass-btn primary" style="flex:1;"><i
+                                    class="fa-solid fa-download"></i> Download</button>
+                        </div>
+                    </div>
+                    <button class="glass-btn secondary btn-back-img-home" style="margin-top:20px;"><i
+                            class="fa-solid fa-arrow-left"></i> Back</button>
+                </div>
+            </section>
+
+            <!-- IMG RESIZE -->
+            <section id="img-resize-section" class="glass-content full-width flex-center hidden img-tool-section">
+                <div class="center-box">
+                    <h2><i class="fa-solid fa-maximize" style="color:#00e5ff;"></i> Resize Image</h2>
+                    <div class="upload-zone" id="img-resize-drop-zone">
+                        <i class="fa-regular fa-image"></i>
+                        <p>Drop image or tap to select</p>
+                        <input type="file" id="img-resize-input" accept="image/*" hidden>
+                    </div>
+                    <div id="img-resize-options" class="hidden glass-panel"
+                        style="padding:20px;width:100%;max-width:420px;margin-top:15px;">
+                        <p id="img-resize-orig-info" style="color:#a5b4fc;font-size:0.85rem;margin-bottom:12px;"></p>
+                        <div class="preset-chips-row" style="margin-bottom:12px;">
+                            <button type="button" class="chip-action-btn" data-resize-w="413" data-resize-h="531">Passport (35×45mm)</button>
+                            <button type="button" class="chip-action-btn" data-resize-w="140" data-resize-h="60">Signature (140×60)</button>
+                            <button type="button" class="chip-action-btn" data-resize-w="213" data-resize-h="213">PAN Photo (213×213)</button>
+                            <button type="button" class="chip-action-btn" data-resize-w="1080" data-resize-h="1080">Insta Square</button>
+                            <button type="button" class="chip-action-btn" data-resize-w="1280" data-resize-h="720">HD 720p</button>
+                        </div>
+                        <div style="display:flex;gap:15px;margin-bottom:15px;">
+                            <label style="color:#fff;"><input type="radio" name="resize-mode" value="px" checked>
+                                Pixels</label>
+                            <label style="color:#fff;"><input type="radio" name="resize-mode" value="pct">
+                                Percentage</label>
+                        </div>
+                        <div id="resize-px-inputs" style="display:flex;gap:10px;align-items:center;">
+                            <div style="flex:1;"><label style="color:#a5b4fc;font-size:0.8rem;">Width</label><input
+                                    type="number" id="img-resize-w" class="glass-input" style="width:100%;"></div>
+                            <span style="color:#fff;margin-top:15px;">×</span>
+                            <div style="flex:1;"><label style="color:#a5b4fc;font-size:0.8rem;">Height</label><input
+                                    type="number" id="img-resize-h" class="glass-input" style="width:100%;"></div>
+                        </div>
+                        <div id="resize-pct-input" style="margin-top:10px;">
+                            <label style="color:#a5b4fc;font-size:0.85rem;">Scale %</label>
+                            <input type="number" id="img-resize-pct" value="50" class="glass-input"
+                                style="width:100%;margin-top:5px;">
+                        </div>
+                        <button id="btn-process-img-resize" class="glass-btn primary"
+                            style="width:100%;margin-top:15px;"><i class="fa-solid fa-download"></i> Resize &amp;
+                            Download</button>
+                    </div>
+                    <button class="glass-btn secondary btn-back-img-home" style="margin-top:20px;"><i
+                            class="fa-solid fa-arrow-left"></i> Back</button>
+                </div>
+            </section>
+
+            <!-- IMG CONVERT -->
+            <section id="img-convert-section" class="glass-content full-width flex-center hidden img-tool-section">
+                <div class="center-box">
+                    <h2><i class="fa-solid fa-arrows-rotate" style="color:#00e5ff;"></i> Convert Image</h2>
+                    <div class="upload-zone" id="img-convert-drop-zone">
+                        <i class="fa-regular fa-image"></i>
+                        <p>Drop image or tap to select</p>
+                        <input type="file" id="img-convert-input" accept="image/*" hidden>
+                    </div>
+                    <div id="img-convert-options" class="hidden glass-panel"
+                        style="padding:20px;width:100%;max-width:400px;margin-top:15px;">
+                        <p id="img-convert-file-name" style="color:#a5b4fc;font-size:0.85rem;margin-bottom:12px;"></p>
+                        <h4>Convert To</h4>
+                        <select id="img-convert-format" class="glass-select" style="width:100%;margin:10px 0;">
+                            <option value="jpg">JPEG (.jpg)</option>
+                            <option value="png">PNG (.png)</option>
+                            <option value="webp">WebP (.webp)</option>
+                            <option value="bmp">BMP (.bmp)</option>
+                        </select>
+                        <button id="btn-process-img-convert" class="glass-btn primary"
+                            style="width:100%;margin-top:10px;"><i class="fa-solid fa-download"></i> Convert &amp;
+                            Download</button>
+                    </div>
+                    <button class="glass-btn secondary btn-back-img-home" style="margin-top:20px;"><i
+                            class="fa-solid fa-arrow-left"></i> Back</button>
+                </div>
+            </section>
+
+            <!-- IMG WATERMARK -->
+            <section id="img-watermark-section" class="glass-content full-width flex-center hidden img-tool-section">
+                <div class="center-box">
+                    <h2><i class="fa-solid fa-droplet" style="color:#00e5ff;"></i> Watermark Image</h2>
+                    <div class="upload-zone" id="img-watermark-drop-zone">
+                        <i class="fa-regular fa-image"></i>
+                        <p>Drop image or tap to select</p>
+                        <input type="file" id="img-watermark-input" accept="image/*" hidden>
+                    </div>
+                    <div id="img-watermark-options" class="hidden glass-panel"
+                        style="padding:20px;width:100%;max-width:520px;margin-top:15px;">
+                        <p id="img-watermark-file-name" style="color:#a5b4fc;font-size:0.85rem;margin-bottom:12px;"></p>
+
+                        <!-- Mode Tabs -->
+                        <div style="display:flex;gap:8px;margin-bottom:16px;">
+                            <button id="wm-tab-diagonal" class="glass-btn primary" style="flex:1;"
+                                onclick="wmSwitchTab('diagonal')">
+                                <i class="fa-solid fa-angles-right"></i> Diagonal
+                            </button>
+                            <button id="wm-tab-tiled" class="glass-btn secondary" style="flex:1;"
+                                onclick="wmSwitchTab('tiled')">
+                                <i class="fa-solid fa-border-all"></i> Tiled Pattern
+                            </button>
+                        </div>
+
+                        <!-- Text -->
+                        <label style="color:#a5b4fc;font-size:0.82rem;display:block;margin-bottom:4px;">Watermark
+                            Text</label>
+                        <input type="text" id="img-wm-text" placeholder="e.g. © MyBrand 2025" value="CONFIDENTIAL"
+                            class="glass-input" style="width:100%;margin-bottom:10px;">
+
+                        <!-- Font Family -->
+                        <label style="color:#a5b4fc;font-size:0.82rem;display:block;margin-bottom:4px;">Font</label>
+                        <select id="img-wm-font" class="glass-select" style="width:100%;margin-bottom:10px;">
+                            <option value="Arial">Arial</option>
+                            <option value="Georgia">Georgia</option>
+                            <option value="Courier New">Courier New (Mono)</option>
+                            <option value="Impact" selected>Impact</option>
+                            <option value="Verdana">Verdana</option>
+                            <option value="Times New Roman">Times New Roman</option>
+                        </select>
+
+                        <!-- Style checkboxes -->
+                        <div style="display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap;">
+                            <label style="color:#fff;display:flex;align-items:center;gap:5px;font-size:0.85rem;">
+                                <input type="checkbox" id="img-wm-bold" checked> Bold
+                            </label>
+                            <label style="color:#fff;display:flex;align-items:center;gap:5px;font-size:0.85rem;">
+                                <input type="checkbox" id="img-wm-italic"> Italic
+                            </label>
+                            <label style="color:#fff;display:flex;align-items:center;gap:5px;font-size:0.85rem;">
+                                <input type="checkbox" id="img-wm-shadow"> Shadow
+                            </label>
+                            <label style="color:#fff;display:flex;align-items:center;gap:5px;font-size:0.85rem;">
+                                <input type="checkbox" id="img-wm-outline"> Outline
+                            </label>
+                        </div>
+
+                        <!-- Color row -->
+                        <div style="display:flex;gap:14px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
+                            <div>
+                                <label style="color:#a5b4fc;font-size:0.8rem;display:block;margin-bottom:3px;">Fill
+                                    Color</label>
+                                <input type="color" id="img-wm-color" value="#ffffff"
+                                    style="width:48px;height:30px;border-radius:6px;cursor:pointer;border:none;">
+                            </div>
+                            <div>
+                                <label style="color:#a5b4fc;font-size:0.8rem;display:block;margin-bottom:3px;">Outline
+                                    Color</label>
+                                <input type="color" id="img-wm-outline-color" value="#000000"
+                                    style="width:48px;height:30px;border-radius:6px;cursor:pointer;border:none;">
+                            </div>
+                        </div>
+
+                        <!-- Size slider -->
+                        <div class="slider-row" style="margin-bottom:10px;">
+                            <label>Font Size <span id="img-wm-size-val">60</span>px</label>
+                            <input type="range" class="img-slider" id="img-wm-size" min="10" max="200" value="60">
+                        </div>
+
+                        <!-- Opacity slider -->
+                        <div class="slider-row" style="margin-bottom:10px;">
+                            <label>Opacity <span id="img-wm-opacity-val">40</span>%</label>
+                            <input type="range" class="img-slider" id="img-wm-opacity" min="5" max="100" value="40">
+                        </div>
+
+                        <!-- DIAGONAL-only: Angle -->
+                        <div id="wm-angle-row" class="slider-row" style="margin-bottom:10px;">
+                            <label>Angle <span id="img-wm-angle-val">-35</span>°</label>
+                            <input type="range" class="img-slider" id="img-wm-angle" min="-90" max="90" value="-35">
+                        </div>
+
+                        <!-- TILED-only: Spacing & Tile angle -->
+                        <div id="wm-tiled-rows" class="hidden">
+                            <div class="slider-row" style="margin-bottom:10px;">
+                                <label>Horizontal Gap <span id="img-wm-hspace-val">120</span>px</label>
+                                <input type="range" class="img-slider" id="img-wm-hspace" min="20" max="500"
+                                    value="120">
+                            </div>
+                            <div class="slider-row" style="margin-bottom:10px;">
+                                <label>Vertical Gap <span id="img-wm-vspace-val">80</span>px</label>
+                                <input type="range" class="img-slider" id="img-wm-vspace" min="20" max="400" value="80">
+                            </div>
+                            <div class="slider-row" style="margin-bottom:10px;">
+                                <label>Tile Angle <span id="img-wm-tile-angle-val">-25</span>°</label>
+                                <input type="range" class="img-slider" id="img-wm-tile-angle" min="-90" max="90"
+                                    value="-25">
+                            </div>
+                        </div>
+
+                        <!-- Live preview -->
+                        <div style="margin:14px 0 6px;">
+                            <label style="color:#a5b4fc;font-size:0.82rem;display:block;margin-bottom:6px;">Live
+                                Preview</label>
+                            <div style="background:rgba(0,0,0,0.3);border-radius:10px;padding:6px;">
+                                <canvas id="img-wm-preview-canvas"
+                                    style="width:100%;border-radius:8px;display:block;"></canvas>
+                            </div>
+                        </div>
+
+                        <div style="display:flex;gap:10px;margin-top:10px;">
+                            <button id="btn-wm-preview" class="glass-btn secondary" style="flex:1;">
+                                <i class="fa-solid fa-eye"></i> Preview
+                            </button>
+                            <button id="btn-process-img-watermark" class="glass-btn primary" style="flex:1;">
+                                <i class="fa-solid fa-download"></i> Apply &amp; Download
+                            </button>
+                        </div>
+                    </div>
+                    <button class="glass-btn secondary btn-back-img-home" style="margin-top:20px;"><i
+                            class="fa-solid fa-arrow-left"></i> Back</button>
+                </div>
+            </section>
+
+            <!-- IMG ROTATE & FLIP -->
+            <section id="img-rotate-section" class="glass-content full-width flex-center hidden img-tool-section">
+                <div class="center-box">
+                    <h2><i class="fa-solid fa-rotate" style="color:#00e5ff;"></i> Rotate &amp; Flip</h2>
+                    <div class="upload-zone" id="img-rotate-drop-zone">
+                        <i class="fa-regular fa-image"></i>
+                        <p>Drop image or tap to select</p>
+                        <input type="file" id="img-rotate-input" accept="image/*" hidden>
+                    </div>
+                    <div id="img-rotate-workspace" class="hidden" style="width:100%;max-width:550px;">
+                        <img id="img-rotate-preview" style="width:100%;border-radius:12px;margin:15px 0;" alt="Preview">
+                        <div class="img-action-grid">
+                            <button id="btn-rot-cw" class="glass-btn secondary"><i class="fa-solid fa-rotate-right"></i>
+                                90° CW</button>
+                            <button id="btn-rot-ccw" class="glass-btn secondary"><i class="fa-solid fa-rotate-left"></i>
+                                90° CCW</button>
+                            <button id="btn-rot-180" class="glass-btn secondary"><i class="fa-solid fa-rotate"></i>
+                                180°</button>
+                            <button id="btn-flip-h" class="glass-btn secondary"><i
+                                    class="fa-solid fa-arrows-left-right"></i> Flip H</button>
+                            <button id="btn-flip-v" class="glass-btn secondary"><i
+                                    class="fa-solid fa-arrows-up-down"></i> Flip V</button>
+                            <button id="btn-download-rotate" class="glass-btn primary"><i
+                                    class="fa-solid fa-download"></i> Download</button>
+                        </div>
+                    </div>
+                    <button class="glass-btn secondary btn-back-img-home" style="margin-top:20px;"><i
+                            class="fa-solid fa-arrow-left"></i> Back</button>
+                </div>
+            </section>
+
+
+            <!-- IMG ADD TEXT -->
+            <section id="img-addtext-section" class="glass-content full-width flex-center hidden img-tool-section">
+                <div class="center-box" style="max-width:780px;">
+                    <h2><i class="fa-solid fa-font" style="color:#00e5ff;"></i> Add Text to Image</h2>
+                    <div class="upload-zone" id="img-addtext-drop-zone">
+                        <i class="fa-regular fa-image"></i>
+                        <p>Drop image or tap to select</p>
+                        <input type="file" id="img-addtext-input" accept="image/*" hidden>
+                    </div>
+                    <div id="img-addtext-workspace" class="hidden" style="width:100%;">
+                        <div class="glass-panel" style="padding:20px;margin:15px 0;">
+                            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                                <input type="text" id="at-text" placeholder="Your text..." class="glass-input"
+                                    style="flex:2;min-width:120px;">
+                                <input type="color" id="at-color" value="#ffffff">
+                                <input type="number" id="at-size" value="48" class="glass-input" style="width:70px;"
+                                    placeholder="Size">
+                                <select id="at-font" class="glass-select" style="width:120px;">
+                                    <option value="Outfit">Outfit</option>
+                                    <option value="Poppins">Poppins</option>
+                                    <option value="Georgia">Georgia</option>
+                                    <option value="Arial">Arial</option>
+                                    <option value="Courier New">Courier</option>
+                                </select>
+                                <label style="color:#fff;"><input type="checkbox" id="at-bold"> Bold</label>
+                                <label style="color:#fff;"><input type="checkbox" id="at-italic"> Italic</label>
+                            </div>
+                            <div style="display:flex;gap:10px;margin-top:10px;align-items:center;flex-wrap:wrap;">
+                                <label style="color:#a5b4fc;font-size:0.85rem;">X pos %:</label>
+                                <input type="number" id="at-x" value="50" class="glass-input" style="width:70px;">
+                                <label style="color:#a5b4fc;font-size:0.85rem;">Y pos %:</label>
+                                <input type="number" id="at-y" value="50" class="glass-input" style="width:70px;">
+                                <button id="btn-add-text-layer" class="glass-btn primary"><i
+                                        class="fa-solid fa-plus"></i> Add Text</button>
+                            </div>
+                        </div>
+                        <div class="img-canvas-scroll">
+                            <canvas id="img-addtext-canvas" style="max-width:100%;border-radius:10px;"></canvas>
+                        </div>
+                        <button id="btn-download-addtext" class="glass-btn primary"
+                            style="width:100%;margin-top:12px;"><i class="fa-solid fa-download"></i> Download</button>
+                    </div>
+                    <button class="glass-btn secondary btn-back-img-home" style="margin-top:20px;"><i
+                            class="fa-solid fa-arrow-left"></i> Back</button>
+                </div>
+            </section>
+
+            <!-- PASSPORT PHOTO SHEET MAKER -->
+            <section id="img-passport-section" class="glass-content full-width flex-center hidden img-tool-section">
+                <div class="center-box" style="max-width:780px;">
+                    <h2><i class="fa-solid fa-id-card" style="color:#00e5ff;"></i> Passport Photo Sheet Maker</h2>
+                    <div class="upload-zone" id="pp-drop-zone">
+                        <i class="fa-regular fa-image"></i>
+                        <p>Drop 1 passport photo to build printable sheet</p>
+                        <input type="file" id="pp-input" accept="image/*" hidden>
+                    </div>
+                    <div id="pp-workspace" class="hidden" style="width:100%;margin-top:14px;">
+                        <div class="glass-panel" style="padding:16px;display:flex;gap:14px;flex-wrap:wrap;justify-content:center;align-items:center;">
+                            <select id="pp-sheet-preset" class="glass-select" style="width:auto;">
+                                <option value="4x6-8" selected>4×6" Sheet — 8 Photos</option>
+                                <option value="a4-6">A4 Sheet — 6 Photos</option>
+                                <option value="a4-12">A4 Sheet — 12 Photos</option>
+                                <option value="a4-30">A4 Sheet — 30 Photos</option>
+                            </select>
+                            <label style="color:#fff;display:inline-flex;align-items:center;gap:6px;"><input type="checkbox" id="pp-cut-lines" checked> Cut lines</label>
+                            <button type="button" id="btn-download-passport" class="glass-btn primary"><i class="fa-solid fa-download"></i> Download Sheet (300 DPI)</button>
+                        </div>
+                        <div style="margin-top:14px;text-align:center;">
+                            <canvas id="pp-preview-canvas" style="max-width:100%;border-radius:10px;background:#fff;"></canvas>
+                        </div>
+                    </div>
+                    <button class="glass-btn secondary btn-back-img-home" style="margin-top:20px;"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                </div>
+            </section>
+
+            <!-- PHOTO + SIGNATURE JOINER -->
+            <section id="img-joiner-section" class="glass-content full-width flex-center hidden img-tool-section">
+                <div class="center-box" style="max-width:700px;">
+                    <h2><i class="fa-solid fa-signature" style="color:#00e5ff;"></i> Photo + Signature Joiner</h2>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;margin-top:10px;">
+                        <div class="upload-zone" id="joiner-photo-drop" style="padding:20px 12px;">
+                            <i class="fa-solid fa-user"></i>
+                            <p id="joiner-photo-label">Upload Photo</p>
+                            <input type="file" id="joiner-photo-input" accept="image/*" hidden>
+                        </div>
+                        <div class="upload-zone" id="joiner-sig-drop" style="padding:20px 12px;">
+                            <i class="fa-solid fa-signature"></i>
+                            <p id="joiner-sig-label">Upload Signature</p>
+                            <input type="file" id="joiner-sig-input" accept="image/*" hidden>
+                        </div>
+                    </div>
+                    <div id="joiner-workspace" class="hidden glass-panel" style="width:100%;padding:18px;margin-top:14px;">
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+                            <input type="text" id="joiner-name" class="glass-input" placeholder="Name (optional)" style="flex:1;min-width:120px;">
+                            <input type="text" id="joiner-date" class="glass-input" placeholder="Date (e.g. 31/12/2026)" style="flex:1;min-width:120px;">
+                            <input type="number" id="joiner-max-kb" class="glass-input" placeholder="Max KB (e.g. 50)" style="width:130px;">
+                        </div>
+                        <div style="text-align:center;margin-bottom:12px;">
+                            <canvas id="joiner-canvas" style="max-width:260px;width:100%;border-radius:8px;background:#fff;"></canvas>
+                        </div>
+                        <button type="button" id="btn-download-joiner" class="glass-btn primary" style="width:100%;"><i class="fa-solid fa-download"></i> Download Combined JPG</button>
+                    </div>
+                    <button class="glass-btn secondary btn-back-img-home" style="margin-top:20px;"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                </div>
+            </section>
+
+            <!-- QR CODE GENERATOR -->
+            <section id="img-qr-section" class="glass-content full-width flex-center hidden img-tool-section">
+                <div class="center-box" style="max-width:520px;">
+                    <h2><i class="fa-solid fa-qrcode" style="color:#00e5ff;"></i> QR Code Generator</h2>
+                    <div class="glass-panel" style="width:100%;padding:20px;text-align:left;margin-top:12px;">
+                        <label style="font-size:0.85rem;color:#a5b4fc;">QR Type</label>
+                        <select id="qr-type" class="glass-select" style="width:100%;margin:4px 0 12px;">
+                            <option value="text" selected>URL / Text</option>
+                            <option value="wifi">WiFi Login</option>
+                            <option value="upi">UPI Payment</option>
+                        </select>
+                        <div id="qr-field-text">
+                            <input type="text" id="qr-text-input" class="glass-input" style="width:100%;" placeholder="https://example.com or any text">
+                        </div>
+                        <div id="qr-field-wifi" class="hidden">
+                            <input type="text" id="qr-wifi-ssid" class="glass-input" style="width:100%;margin-bottom:8px;" placeholder="WiFi Name (SSID)">
+                            <input type="text" id="qr-wifi-pass" class="glass-input" style="width:100%;" placeholder="WiFi Password">
+                        </div>
+                        <div id="qr-field-upi" class="hidden">
+                            <input type="text" id="qr-upi-id" class="glass-input" style="width:100%;margin-bottom:8px;" placeholder="UPI ID (e.g. name@upi)">
+                            <input type="text" id="qr-upi-name" class="glass-input" style="width:100%;margin-bottom:8px;" placeholder="Payee Name">
+                            <input type="number" id="qr-upi-amount" class="glass-input" style="width:100%;" placeholder="Amount in INR (optional)">
+                        </div>
+                        <div style="display:flex;gap:12px;align-items:center;margin:12px 0;flex-wrap:wrap;">
+                            <label style="font-size:0.82rem;">Size: <select id="qr-size" class="glass-select" style="width:auto;"><option value="256">256px</option><option value="512" selected>512px</option><option value="1024">1024px</option></select></label>
+                            <label style="font-size:0.82rem;">FG: <input type="color" id="qr-fg" value="#000000"></label>
+                            <label style="font-size:0.82rem;">BG: <input type="color" id="qr-bg" value="#ffffff"></label>
+                        </div>
+                        <button type="button" id="btn-generate-qr" class="glass-btn primary" style="width:100%;"><i class="fa-solid fa-qrcode"></i> Generate QR</button>
+                    </div>
+                    <div id="qr-result" class="hidden glass-panel" style="width:100%;padding:20px;margin-top:14px;text-align:center;">
+                        <canvas id="qr-canvas" style="max-width:260px;width:100%;border-radius:10px;"></canvas>
+                        <button type="button" id="btn-download-qr" class="glass-btn primary" style="width:100%;margin-top:12px;"><i class="fa-solid fa-download"></i> Download PNG</button>
+                    </div>
+                    <button class="glass-btn secondary btn-back-img-home" style="margin-top:20px;"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                </div>
+            </section>
+
+            <!-- EXIF / PRIVACY STRIPPER -->
+            <section id="img-exif-section" class="glass-content full-width flex-center hidden img-tool-section">
+                <div class="center-box">
+                    <h2><i class="fa-solid fa-user-shield" style="color:#00e5ff;"></i> Image Privacy Cleaner</h2>
+                    <p style="color:#a5b4fc;font-size:0.9rem;margin-bottom:12px;">Removes GPS location, camera model, date &amp; hidden EXIF metadata.</p>
+                    <div class="upload-zone" id="exif-drop-zone">
+                        <i class="fa-solid fa-user-shield"></i>
+                        <p>Drop image to strip metadata &amp; auto-download clean copy</p>
+                        <input type="file" id="exif-input" accept="image/*" hidden>
+                    </div>
+                    <p id="exif-info" class="hidden" style="color:#6ee7b7;margin-top:12px;font-size:0.9rem;"></p>
+                    <button class="glass-btn secondary btn-back-img-home" style="margin-top:20px;"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                </div>
+            </section>
+
+            <!-- IMAGE COLLAGE MAKER -->
+            <section id="img-collage-section" class="glass-content full-width flex-center hidden img-tool-section">
+                <div class="center-box" style="max-width:780px;">
+                    <h2><i class="fa-solid fa-border-all" style="color:#00e5ff;"></i> Image Collage Maker</h2>
+                    <div class="upload-zone" id="collage-drop-zone">
+                        <i class="fa-solid fa-images"></i>
+                        <p>Drop 2 to 4 photos to create a collage</p>
+                        <input type="file" id="collage-input" accept="image/*" multiple hidden>
+                    </div>
+                    <div id="collage-workspace" class="hidden" style="width:100%;margin-top:14px;">
+                        <div class="glass-panel" style="padding:14px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center;">
+                            <select id="collage-layout" class="glass-select" style="width:auto;">
+                                <option value="grid" selected>2×2 Grid</option>
+                                <option value="row">Side by Side</option>
+                                <option value="col">Vertical Stack</option>
+                            </select>
+                            <label style="color:#fff;font-size:0.85rem;">Gap: <input type="range" id="collage-gap" min="0" max="40" value="12"></label>
+                            <label style="color:#fff;font-size:0.85rem;">BG: <input type="color" id="collage-bg" value="#ffffff"></label>
+                            <button type="button" id="btn-download-collage" class="glass-btn primary"><i class="fa-solid fa-download"></i> Download Collage</button>
+                        </div>
+                        <div style="margin-top:14px;text-align:center;">
+                            <canvas id="collage-canvas" style="max-width:100%;border-radius:10px;"></canvas>
+                        </div>
+                    </div>
+                    <button class="glass-btn secondary btn-back-img-home" style="margin-top:20px;"><i class="fa-solid fa-arrow-left"></i> Back</button>
+                </div>
+            </section>
+
+
+
+
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="site-footer">
+            <div class="footer-content">
+                <p><i class="fa-solid fa-shield-halved"></i> Your files are processed locally in your browser. Nothing
+                    is uploaded to any server.</p>
+                <p>© 2026 EdityourPDF — Free & Open Source PDF Tools</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+    <script src="../js/image-tools.js?v=4"></script>
+    <script src="../js/extra-image-tools.js?v=1"></script>
+    <script>
+        document.getElementById('img-tool-search')?.addEventListener('input', (e) => {
+            const q = e.target.value.trim().toLowerCase();
+            document.querySelectorAll('#img-editor-dashboard .tool-card.large').forEach(card => {
+                card.style.display = (!q || card.innerText.toLowerCase().includes(q)) ? '' : 'none';
+            });
+        });
+        document.querySelectorAll('[data-img-comp-val]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.getElementById('img-compress-target-val').value = btn.dataset.imgCompVal;
+                document.getElementById('img-compress-target-unit').value = btn.dataset.imgCompUnit;
+            });
+        });
+        document.querySelectorAll('[data-resize-w]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const pxRadio = document.querySelector('input[name="resize-mode"][value="px"]');
+                if (pxRadio) pxRadio.checked = true;
+                document.getElementById('img-resize-w').value = btn.dataset.resizeW;
+                document.getElementById('img-resize-h').value = btn.dataset.resizeH;
+            });
+        });
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('../service-worker.js').catch(() => {});
+            });
+        }
+    </script>
+
+    <script src="../js/theme.js?v=1"></script>
+</body>
+
+</html>

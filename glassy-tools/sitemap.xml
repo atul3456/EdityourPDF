@@ -14,7 +14,7 @@
 
     <!-- Dedicated SEO Landing Page: Merge PDF -->
     <url>
-        <loc>https://atul3456.github.io/EdityourPDF/glassy-tools/merge-pdf.html</loc>
+        <loc>https://atul3456.github.io/EdityourPDF/glassy-tools/pages/merge-pdf.html</loc>
         <lastmod>2026-12-31</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.95</priority>
@@ -22,7 +22,7 @@
 
     <!-- Dedicated SEO Landing Page: Compress PDF -->
     <url>
-        <loc>https://atul3456.github.io/EdityourPDF/glassy-tools/compress-pdf.html</loc>
+        <loc>https://atul3456.github.io/EdityourPDF/glassy-tools/pages/compress-pdf.html</loc>
         <lastmod>2026-12-31</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.95</priority>
@@ -30,7 +30,7 @@
 
     <!-- Dedicated SEO Landing Page: PDF to Word -->
     <url>
-        <loc>https://atul3456.github.io/EdityourPDF/glassy-tools/pdf-to-word.html</loc>
+        <loc>https://atul3456.github.io/EdityourPDF/glassy-tools/pages/pdf-to-word.html</loc>
         <lastmod>2026-12-31</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.95</priority>
@@ -38,7 +38,7 @@
 
     <!-- Dedicated SEO Landing Page: PDF OCR -->
     <url>
-        <loc>https://atul3456.github.io/EdityourPDF/glassy-tools/pdf-ocr.html</loc>
+        <loc>https://atul3456.github.io/EdityourPDF/glassy-tools/pages/pdf-ocr.html</loc>
         <lastmod>2026-12-31</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.95</priority>
@@ -46,7 +46,7 @@
 
     <!-- Image Editor Studio -->
     <url>
-        <loc>https://atul3456.github.io/EdityourPDF/glassy-tools/image-editor.html</loc>
+        <loc>https://atul3456.github.io/EdityourPDF/glassy-tools/pages/image-editor.html</loc>
         <lastmod>2026-12-31</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.90</priority>
@@ -54,7 +54,7 @@
 
     <!-- Help & FAQ -->
     <url>
-        <loc>https://atul3456.github.io/EdityourPDF/glassy-tools/help.html</loc>
+        <loc>https://atul3456.github.io/EdityourPDF/glassy-tools/pages/help.html</loc>
         <lastmod>2026-12-31</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.80</priority>
@@ -62,7 +62,7 @@
 
     <!-- About Us -->
     <url>
-        <loc>https://atul3456.github.io/EdityourPDF/glassy-tools/about.html</loc>
+        <loc>https://atul3456.github.io/EdityourPDF/glassy-tools/pages/about.html</loc>
         <lastmod>2026-12-31</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.70</priority>
@@ -70,7 +70,7 @@
 
     <!-- Feedback -->
     <url>
-        <loc>https://atul3456.github.io/EdityourPDF/glassy-tools/feedback.html</loc>
+        <loc>https://atul3456.github.io/EdityourPDF/glassy-tools/pages/feedback.html</loc>
         <lastmod>2026-12-31</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.50</priority>
@@ -78,7 +78,7 @@
 
     <!-- Donate -->
     <url>
-        <loc>https://atul3456.github.io/EdityourPDF/glassy-tools/donate.html</loc>
+        <loc>https://atul3456.github.io/EdityourPDF/glassy-tools/pages/donate.html</loc>
         <lastmod>2026-12-31</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.50</priority>
