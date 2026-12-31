@@ -308,16 +308,67 @@ let sigCanvas, sigCtx, isDrawing = false;
 function setupSignatureModal() {
     sigCanvas = document.getElementById('signature-canvas');
     sigCtx = sigCanvas.getContext('2d');
-    const startDraw = (e) => { isDrawing = true; sigCtx.beginPath(); sigCtx.lineWidth = 2; sigCtx.lineCap = 'round'; sigCtx.strokeStyle = '#000'; const { x, y } = getPos(e); sigCtx.moveTo(x, y); };
-    const moveDraw = (e) => { if (!isDrawing) return; const { x, y } = getPos(e); sigCtx.lineTo(x, y); sigCtx.stroke(); };
-    const endDraw = () => { isDrawing = false; sigCtx.closePath(); };
-    const getPos = (e) => { const rect = sigCanvas.getBoundingClientRect(); const clientX = e.touches ? e.touches[0].clientX : e.clientX; const clientY = e.touches ? e.touches[0].clientY : e.clientY; return { x: clientX - rect.left, y: clientY - rect.top }; };
+    let lastPt = null;
+
+    const getPos = (e) => {
+        const rect = sigCanvas.getBoundingClientRect();
+        const pt = (e.touches && e.touches.length) ? e.touches[0] : (e.changedTouches && e.changedTouches.length ? e.changedTouches[0] : e);
+        const scaleX = rect.width ? sigCanvas.width / rect.width : 1;
+        const scaleY = rect.height ? sigCanvas.height / rect.height : 1;
+        return {
+            x: (pt.clientX - rect.left) * scaleX,
+            y: (pt.clientY - rect.top) * scaleY,
+            lineScale: (scaleX + scaleY) / 2
+        };
+    };
+
+    const startDraw = (e) => {
+        if (e.cancelable) e.preventDefault();
+        isDrawing = true;
+        const pt = getPos(e);
+        lastPt = pt;
+        sigCtx.strokeStyle = '#111111';
+        sigCtx.fillStyle = '#111111';
+        sigCtx.lineCap = 'round';
+        sigCtx.lineJoin = 'round';
+        sigCtx.lineWidth = Math.max(2, 2.5 * pt.lineScale);
+        // Dot for quick taps
+        sigCtx.beginPath();
+        sigCtx.arc(pt.x, pt.y, sigCtx.lineWidth / 2, 0, Math.PI * 2);
+        sigCtx.fill();
+        sigCtx.beginPath();
+        sigCtx.moveTo(pt.x, pt.y);
+    };
+
+    const moveDraw = (e) => {
+        if (!isDrawing) return;
+        if (e.cancelable) e.preventDefault();
+        const pt = getPos(e);
+        if (lastPt) {
+            const midX = (lastPt.x + pt.x) / 2;
+            const midY = (lastPt.y + pt.y) / 2;
+            sigCtx.quadraticCurveTo(lastPt.x, lastPt.y, midX, midY);
+            sigCtx.stroke();
+            sigCtx.beginPath();
+            sigCtx.moveTo(midX, midY);
+        }
+        lastPt = pt;
+    };
+
+    const endDraw = () => {
+        if (!isDrawing) return;
+        isDrawing = false;
+        lastPt = null;
+        sigCtx.closePath();
+    };
+
+    sigCanvas.style.touchAction = 'none';
     sigCanvas.addEventListener('mousedown', startDraw);
     sigCanvas.addEventListener('mousemove', moveDraw);
-    sigCanvas.addEventListener('mouseup', endDraw);
-    sigCanvas.addEventListener('touchstart', startDraw);
-    sigCanvas.addEventListener('touchmove', (e) => { e.preventDefault(); moveDraw(e); });
-    sigCanvas.addEventListener('touchend', endDraw);
+    window.addEventListener('mouseup', endDraw);
+    sigCanvas.addEventListener('touchstart', startDraw, { passive: false });
+    sigCanvas.addEventListener('touchmove', moveDraw, { passive: false });
+    window.addEventListener('touchend', endDraw);
     document.getElementById('btn-clear-sig').addEventListener('click', () => sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height));
     document.getElementById('btn-close-sig').addEventListener('click', () => document.getElementById('signature-modal').classList.add('hidden'));
     document.getElementById('btn-save-sig').addEventListener('click', () => {
