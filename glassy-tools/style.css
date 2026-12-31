@@ -2516,6 +2516,23 @@ body:has(#editor-workspace:not(.hidden)) .theme-pills-floating {
     bottom: auto;
 }
 
+/* Mobile: use native page scrolling (prevents nested scroll-container bottom trap!) */
+@media (max-width: 900px) {
+    .workspace-container,
+    #editor-workspace,
+    .editor-body,
+    #pdf-zoom-wrapper,
+    .editor-body #pdf-zoom-wrapper {
+        height: auto !important;
+        overflow: visible !important;
+        overscroll-behavior: auto !important;
+    }
+
+    .editor-body #pdf-zoom-wrapper {
+        padding: 12px 8px 120px 8px !important;
+    }
+}
+
 /* ==============================
    FLOATING TOOL PANEL
    ============================== */
