@@ -1077,18 +1077,20 @@ body {
 /* --- Bottom Toolbar --- */
 .bottom-toolbar {
     position: fixed;
-    bottom: 3px;
+    bottom: 12px;
     left: 50%;
     transform: translateX(-50%);
-    width: auto;
-    min-width: 600px;
-    max-width: calc(100vw - 120px);
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    box-sizing: border-box;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    padding: 12px 30px;
+    justify-content: center;
+    gap: 10px;
+    padding: 8px 16px;
     z-index: 9999;
+    overflow-x: auto;
+    scrollbar-width: none;
     box-shadow: 0 15px 50px rgba(0, 0, 0, 0.6);
     background: rgba(5, 5, 10, 0.95) !important;
     border: 1px solid rgba(255, 255, 255, 0.15);
@@ -1097,11 +1099,15 @@ body {
     border-radius: 16px;
 }
 
+.bottom-toolbar::-webkit-scrollbar {
+    display: none;
+}
+
 .toolbar-section {
     display: flex;
     align-items: center;
-    gap: 15px;
-    /* More space between buttons */
+    gap: 8px;
+    flex-shrink: 0;
 }
 
 .divider {
@@ -2396,6 +2402,7 @@ input[type="range"]::-webkit-slider-thumb {
 /* Editor body: PDF preview fills remaining space */
 .editor-body #pdf-zoom-wrapper {
     flex: 1;
+    width: 100%;
     overflow-y: auto;
     overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
@@ -2403,6 +2410,14 @@ input[type="range"]::-webkit-slider-thumb {
     touch-action: pan-y pinch-zoom;
     display: flex;
     justify-content: center;
+    padding: 20px 20px 120px 20px;
+}
+
+/* Keep floating theme switcher clear of the bottom toolbar when editing */
+body:has(#editor-workspace:not(.hidden)) .theme-pills-floating {
+    top: 76px;
+    right: 16px;
+    bottom: auto;
 }
 
 /* ==============================
