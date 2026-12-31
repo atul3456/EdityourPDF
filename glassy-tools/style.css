@@ -1002,11 +1002,12 @@ body {
     position: absolute;
     top: 0;
     left: 0;
-    z-index: 12;
+    z-index: 5; /* BELOW .interaction-layer (z-index:10) so added text/images always stay on top! */
     pointer-events: none;
 }
 
 body.real-eraser-active .eraser-overlay-canvas {
+    z-index: 12; /* Temporarily above while actively brushing */
     pointer-events: auto;
     cursor: crosshair;
     touch-action: none;
