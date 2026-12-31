@@ -1244,8 +1244,8 @@ body.real-eraser-active .eraser-overlay-canvas {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    padding: 8px 16px;
+    gap: 6px;
+    padding: 6px 10px;
     z-index: 9999;
     overflow-x: auto;
     scrollbar-width: none;
@@ -1282,16 +1282,15 @@ body.real-eraser-active .eraser-overlay-canvas {
     text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
     /* Pop out text */
     /* Full opacity */
-    font-size: 1.1rem;
-    padding: 10px 18px;
+    font-size: 0.78rem;
+    padding: 8px 11px;
     border-radius: 10px;
     cursor: pointer;
     transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, right 0.2s ease, box-shadow 0.2s ease;
     display: flex;
     flex-direction: column;
     align-items: center;
-    font-size: 0.85rem;
-    gap: 6px;
+    gap: 4px;
     font-weight: 500;
 }
 
@@ -2562,7 +2561,7 @@ input[type="range"]::-webkit-slider-thumb {
     flex: 1;
     width: 100%;
     overflow-y: auto;
-    overflow-x: hidden;
+    overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior: contain;
     touch-action: pan-y pinch-zoom;

@@ -233,7 +233,8 @@ async function renderAllPages() {
     else targetWidth = Math.min(700, viewportWidth * 0.55);
 
     currentZoom = 1.0;
-    document.getElementById('pdf-main-container').style.transform = 'scale(1)';
+    const mc = document.getElementById('pdf-main-container');
+    if (mc) { mc.style.zoom = '1'; mc.style.transform = 'none'; }
     document.getElementById('zoom-level-display').innerText = '100%';
 
     // Sharp HiDPI: render at 2x minimum (capped at 2.5x) for crisp text + smooth scroll
@@ -493,9 +494,12 @@ function setupZoom() {
     document.getElementById('btn-zoom-out').addEventListener('click', () => updateZoom(-0.1));
 }
 function updateZoom(c) {
-    currentZoom = Math.max(0.5, Math.min(3.0, currentZoom + c));
-    document.getElementById('pdf-main-container').style.transform = `scale(${currentZoom})`;
-    document.getElementById('pdf-main-container').style.transformOrigin = 'top center';
+    currentZoom = Math.max(0.25, Math.min(3.0, Math.round((currentZoom + c) * 100) / 100));
+    const mc = document.getElementById('pdf-main-container');
+    if (mc) {
+        mc.style.transform = 'none';
+        mc.style.zoom = String(currentZoom);
+    }
     document.getElementById('zoom-level-display').innerText = `${Math.round(currentZoom * 100)}%`;
 }
 
