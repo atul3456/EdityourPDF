@@ -882,7 +882,8 @@ async function applyChangesIntoDoc() {
             const l = parseFloat(we.style.left) || 0, t = parseFloat(we.style.top) || 0;
             const wd = parseFloat(we.style.width) || 0, ht = parseFloat(we.style.height) || 0;
             if (wd === 0 || ht === 0) return;
-            p.drawRectangle({ x: l * sx, y: height - (t * sy) - (ht * sy), width: wd * sx, height: ht * sy, color: PDFLib.rgb(1, 1, 1) });
+            const bgColor = we.style.backgroundColor ? domColorToPdfColor(we.style.backgroundColor) : PDFLib.rgb(1, 1, 1);
+            p.drawRectangle({ x: l * sx, y: height - (t * sy) - (ht * sy), width: wd * sx, height: ht * sy, color: bgColor });
         });
 
         w.querySelectorAll('.redact-element').forEach(re => {

@@ -949,6 +949,22 @@ body {
     pointer-events: auto;
 }
 
+/* --- Edit Existing PDF Text Hotspots (Sejda-style) --- */
+.pdf-text-hotspot {
+    position: absolute;
+    border: 1px dashed rgba(0, 229, 255, 0.45);
+    background: rgba(0, 229, 255, 0.05);
+    border-radius: 3px;
+    cursor: text;
+    z-index: 15;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.pdf-text-hotspot:hover {
+    background: rgba(0, 229, 255, 0.18);
+    border-color: #00e5ff;
+}
+
 /* Overlay elements: Text & Image */
 .added-text-element,
 .added-image-element {

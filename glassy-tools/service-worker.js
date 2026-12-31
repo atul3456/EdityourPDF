@@ -1,4 +1,4 @@
-const CACHE_NAME = 'edityourpdf-v15';
+const CACHE_NAME = 'edityourpdf-v16';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const CORE_ASSETS = [
   './config.js',
   './theme.js',
   './pdf-manager.js',
+  './edit-text-layer.js',
   './extra-tools.js',
   './advanced-tools.js',
   './image-tools.js',
