@@ -935,8 +935,18 @@ body {
 }
 
 .interaction-layer.whiteout-tool,
+.interaction-layer.redact-tool,
 .interaction-layer.crop-tool {
     touch-action: none;
+    cursor: crosshair;
+}
+
+.redact-element {
+    position: absolute;
+    background: #000000;
+    border: 1px solid #ef4444;
+    z-index: 20;
+    pointer-events: auto;
 }
 
 /* Overlay elements: Text & Image */

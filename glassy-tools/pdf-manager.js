@@ -527,6 +527,7 @@ function handleOverlayInteraction(e, overlay) {
     if (currentTool === 'text') createFloatingText(x, y, overlay);
     else if (currentTool === 'image') triggerImageUpload(x, y, overlay);
     else if (currentTool === 'whiteout') startDrawingBox(e, overlay, 'whiteout-element');
+    else if (currentTool === 'redact') startDrawingBox(e, overlay, 'redact-element');
     else if (currentTool === 'crop') initCropBox(overlay);
 }
 
@@ -829,54 +830,144 @@ function domColorToPdfColor(colorStr) {
     return PDFLib.rgb(0, 0, 0);
 }
 
+// --- Font Variant Helper ---
+async function getPdfFontForElement(doc, el, cache) {
+    const fam = (el.style.fontFamily || '').toLowerCase();
+    const isBold = el.style.fontWeight === 'bold' || parseInt(el.style.fontWeight, 10) >= 600;
+    const isItalic = el.style.fontStyle === 'italic';
+    let fontKey = 'Helvetica';
+    if (fam.includes('times') || fam.includes('georgia') || fam.includes('merriweather') || fam.includes('playfair')) {
+        fontKey = isBold && isItalic ? 'TimesRomanBoldItalic' : isBold ? 'TimesRomanBold' : isItalic ? 'TimesRomanItalic' : 'TimesRoman';
+    } else if (fam.includes('courier') || fam.includes('lucida')) {
+        fontKey = isBold && isItalic ? 'CourierBoldOblique' : isBold ? 'CourierBold' : isItalic ? 'CourierOblique' : 'Courier';
+    } else {
+        fontKey = isBold && isItalic ? 'HelveticaBoldOblique' : isBold ? 'HelveticaBold' : isItalic ? 'HelveticaOblique' : 'Helvetica';
+    }
+    if (!cache[fontKey]) {
+        cache[fontKey] = await doc.embedFont(PDFLib.StandardFonts[fontKey]);
+    }
+    return cache[fontKey];
+}
+
+// --- Convert any image data URL/element to PNG bytes (handles WebP/AVIF/BMP/GIF) ---
+function imageElementToPngBytes(img) {
+    const cvs = document.createElement('canvas');
+    cvs.width = img.naturalWidth || img.width || 200;
+    cvs.height = img.naturalHeight || img.height || 200;
+    cvs.getContext('2d').drawImage(img, 0, 0, cvs.width, cvs.height);
+    const b64 = cvs.toDataURL('image/png').split('base64,')[1];
+    return Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+}
+
+// --- Bake pending DOM overlays into currentPdfDoc before sidebar transforms ---
+async function bakePendingEdits() {
+    if (!currentPdfDoc) return;
+    const hasPending = document.querySelector('.added-text-element, .added-image-element, .whiteout-element, .redact-element, .crop-box');
+    if (!hasPending) return;
+    await applyChangesIntoDoc();
+}
+
+async function applyChangesIntoDoc() {
+    const pages = currentPdfDoc.getPages();
+    const wrappers = document.querySelectorAll('.page-wrapper');
+    const fontCache = {};
+    for (let i = 0; i < wrappers.length && i < pages.length; i++) {
+        const w = wrappers[i]; const p = pages[i];
+        const { width, height } = p.getSize();
+        const domW = parseFloat(w.dataset.originalWidth) || 1;
+        const domH = parseFloat(w.dataset.originalHeight) || 1;
+        const sx = width / domW; const sy = height / domH;
+
+        w.querySelectorAll('.whiteout-element').forEach(we => {
+            const l = parseFloat(we.style.left) || 0, t = parseFloat(we.style.top) || 0;
+            const wd = parseFloat(we.style.width) || 0, ht = parseFloat(we.style.height) || 0;
+            if (wd === 0 || ht === 0) return;
+            p.drawRectangle({ x: l * sx, y: height - (t * sy) - (ht * sy), width: wd * sx, height: ht * sy, color: PDFLib.rgb(1, 1, 1) });
+        });
+
+        w.querySelectorAll('.redact-element').forEach(re => {
+            const l = parseFloat(re.style.left) || 0, t = parseFloat(re.style.top) || 0;
+            const wd = parseFloat(re.style.width) || 0, ht = parseFloat(re.style.height) || 0;
+            if (wd === 0 || ht === 0) return;
+            p.drawRectangle({ x: l * sx, y: height - (t * sy) - (ht * sy), width: wd * sx, height: ht * sy, color: PDFLib.rgb(0, 0, 0) });
+        });
+
+        const textEls = w.querySelectorAll('.added-text-element');
+        for (const t of textEls) {
+            const inner = t.querySelector('.text-content');
+            const rawText = (inner ? inner.innerText : t.innerText).trim();
+            if (!rawText) continue;
+            const l = parseFloat(t.style.left) || 0, tp = parseFloat(t.style.top) || 0;
+            const fs = parseFloat(t.style.fontSize) || 16;
+            const scale = parseFloat(t.dataset.scale || '1');
+            const pdfSize = fs * scale * sy;
+            const pdfColor = domColorToPdfColor(t.style.color || document.getElementById('text-color').value);
+            const font = await getPdfFontForElement(currentPdfDoc, t, fontCache);
+            const isUnderline = (t.style.textDecoration || '').includes('underline');
+            const lines = rawText.split(/\r?\n/);
+            const lineHeight = pdfSize * 1.2;
+            lines.forEach((line, idx) => {
+                if (!line) return;
+                const drawX = l * sx;
+                const drawY = height - (tp * sy) - (pdfSize * 0.85) - (idx * lineHeight);
+                p.drawText(line, { x: drawX, y: drawY, size: pdfSize, font, color: pdfColor });
+                if (isUnderline) {
+                    const tw = font.widthOfTextAtSize(line, pdfSize);
+                    p.drawLine({
+                        start: { x: drawX, y: drawY - pdfSize * 0.12 },
+                        end: { x: drawX + tw, y: drawY - pdfSize * 0.12 },
+                        thickness: Math.max(0.75, pdfSize * 0.06),
+                        color: pdfColor
+                    });
+                }
+            });
+        }
+
+        const images = w.querySelectorAll('.added-image-element');
+        for (const imgDiv of images) {
+            const img = imgDiv.querySelector('img'); if (!img) continue;
+            const src = img.src || ''; let embedded;
+            try {
+                if (src.includes('base64,')) {
+                    const b64 = src.split('base64,')[1];
+                    if (src.includes('image/jpeg') || src.includes('image/jpg')) embedded = await currentPdfDoc.embedJpg(b64);
+                    else if (src.includes('image/png')) embedded = await currentPdfDoc.embedPng(b64);
+                    else embedded = await currentPdfDoc.embedPng(imageElementToPngBytes(img));
+                } else {
+                    embedded = await currentPdfDoc.embedPng(imageElementToPngBytes(img));
+                }
+            } catch (err) { console.error('Image embed error', err); }
+            if (embedded) {
+                const l = parseFloat(imgDiv.style.left) || 0, tp = parseFloat(imgDiv.style.top) || 0;
+                const wd = parseFloat(imgDiv.style.width) || 100, ht = parseFloat(imgDiv.style.height) || 100;
+                p.drawImage(embedded, { x: l * sx, y: height - (tp * sy) - (ht * sy), width: wd * sx, height: ht * sy });
+            }
+        }
+
+        const crop = w.querySelector('.crop-box');
+        if (crop) {
+            const parentW = parseFloat(w.dataset.originalWidth) || domW;
+            const parentH = parseFloat(w.dataset.originalHeight) || domH;
+            let l = crop.style.left, tp = crop.style.top, wd = crop.style.width, ht = crop.style.height;
+            l = l.includes('%') ? (parseFloat(l) / 100) * parentW : (parseFloat(l) || 0);
+            tp = tp.includes('%') ? (parseFloat(tp) / 100) * parentH : (parseFloat(tp) || 0);
+            wd = wd.includes('%') ? (parseFloat(wd) / 100) * parentW : (parseFloat(wd) || parentW);
+            ht = ht.includes('%') ? (parseFloat(ht) / 100) * parentH : (parseFloat(ht) || parentH);
+            if (wd > 0 && ht > 0) {
+                const box = { x: l * sx, y: height - (tp * sy) - (ht * sy), width: wd * sx, height: ht * sy };
+                p.setCropBox(box.x, box.y, box.width, box.height);
+                p.setMediaBox(box.x, box.y, box.width, box.height);
+            }
+        }
+    }
+}
+
 // --- Apply Changes ---
 async function applyChanges(download) {
     if (!currentPdfDoc) return;
     showProgress('Applying Changes...');
     try {
-        const pages = currentPdfDoc.getPages();
-        const wrappers = document.querySelectorAll('.page-wrapper');
-        for (let i = 0; i < wrappers.length && i < pages.length; i++) {
-            const w = wrappers[i]; const p = pages[i];
-            const { width, height } = p.getSize();
-            const domW = parseFloat(w.dataset.originalWidth) || 1;
-            const domH = parseFloat(w.dataset.originalHeight) || 1;
-            const sx = width / domW; const sy = height / domH;
-            w.querySelectorAll('.whiteout-element').forEach(we => {
-                const l = parseFloat(we.style.left) || 0, t = parseFloat(we.style.top) || 0;
-                const wd = parseFloat(we.style.width) || 0, ht = parseFloat(we.style.height) || 0;
-                if (wd === 0 || ht === 0) return;
-                p.drawRectangle({ x: l * sx, y: height - (t * sy) - (ht * sy), width: wd * sx, height: ht * sy, color: PDFLib.rgb(1, 1, 1) });
-            });
-            w.querySelectorAll('.added-text-element').forEach(t => {
-                const inner = t.querySelector('.text-content');
-                const textStr = (inner ? inner.innerText : t.innerText).trim();
-                if (!textStr) return;
-                const l = parseFloat(t.style.left) || 0, tp = parseFloat(t.style.top) || 0;
-                const fs = parseFloat(t.style.fontSize) || 16;
-                const scale = parseFloat(t.dataset.scale || '1');
-                const scaledFs = fs * scale;
-                p.drawText(textStr, { x: l * sx, y: height - (tp * sy) - (scaledFs * sy * 0.8), size: scaledFs * sy, color: domColorToPdfColor(t.style.color || document.getElementById('text-color').value) });
-            });
-            const images = w.querySelectorAll('.added-image-element');
-            for (const imgDiv of images) {
-                const img = imgDiv.querySelector('img'); if (!img) continue;
-                const src = img.src; let embedded;
-                try { if (src.includes('base64,')) { const b64 = src.split('base64,')[1]; if (src.includes('image/jpeg') || src.includes('image/jpg')) embedded = await currentPdfDoc.embedJpg(b64); else if (src.includes('image/png')) embedded = await currentPdfDoc.embedPng(b64); } } catch (err) { console.error('Image embed error', err); }
-                if (embedded) { const l = parseFloat(imgDiv.style.left) || 0, tp = parseFloat(imgDiv.style.top) || 0; const wd = parseFloat(imgDiv.style.width) || 100, ht = parseFloat(imgDiv.style.height) || 100; p.drawImage(embedded, { x: l * sx, y: height - (tp * sy) - (ht * sy), width: wd * sx, height: ht * sy }); }
-            }
-            const crop = w.querySelector('.crop-box');
-            if (crop) {
-                const parentW = parseFloat(w.dataset.originalWidth) || domW;
-                const parentH = parseFloat(w.dataset.originalHeight) || domH;
-                let l = crop.style.left, tp = crop.style.top, wd = crop.style.width, ht = crop.style.height;
-                l = l.includes('%') ? (parseFloat(l) / 100) * parentW : (parseFloat(l) || 0);
-                tp = tp.includes('%') ? (parseFloat(tp) / 100) * parentH : (parseFloat(tp) || 0);
-                wd = wd.includes('%') ? (parseFloat(wd) / 100) * parentW : (parseFloat(wd) || parentW);
-                ht = ht.includes('%') ? (parseFloat(ht) / 100) * parentH : (parseFloat(ht) || parentH);
-                if (wd > 0 && ht > 0) { const box = { x: l * sx, y: height - (tp * sy) - (ht * sy), width: wd * sx, height: ht * sy }; p.setCropBox(box.x, box.y, box.width, box.height); p.setMediaBox(box.x, box.y, box.width, box.height); }
-            }
-        }
+        await applyChangesIntoDoc();
         const bytes = await currentPdfDoc.save();
         hideProgress();
         if (download) { exportPdfBlob(bytes, 'edited.pdf', 'application/pdf'); }
@@ -1137,7 +1228,20 @@ document.addEventListener('DOMContentLoaded', () => {
         isRestoringHistory = true;
         const layers = pdfMainContainer.querySelectorAll('.interaction-layer');
         const snap = JSON.parse(key);
-        layers.forEach((l, i) => { if (snap[i] !== undefined) l.innerHTML = snap[i]; });
+        layers.forEach((l, i) => {
+            if (snap[i] !== undefined) {
+                l.innerHTML = snap[i];
+                // Re-attach drag, resize, and delete handlers on restored overlay elements
+                l.querySelectorAll('.added-text-element, .added-image-element').forEach(el => {
+                    const bar = el.querySelector('.element-drag-bar') || el;
+                    const rh = el.querySelector('.resize-handle');
+                    const del = el.querySelector('.delete-btn');
+                    if (typeof attachDrag === 'function') attachDrag(el, bar);
+                    if (rh && typeof attachResize === 'function') attachResize(el, rh, el.classList.contains('added-text-element'));
+                    if (del) del.addEventListener('click', (e) => { e.stopPropagation(); el.remove(); });
+                });
+            }
+        });
         isRestoringHistory = false;
     }
 
@@ -1316,7 +1420,7 @@ function openEditorToolPanel(tool) {
     };
     const cfg = configs[tool]; if (!cfg) return;
     title.textContent = cfg.title; body.innerHTML = cfg.html;
-    if (tool === 'redact-inline') { applyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Done'; document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active')); currentTool = 'whiteout'; updateCursor(); refreshOverlays(); }
+    if (tool === 'redact-inline') { applyBtn.innerHTML = '<i class="fa-solid fa-check"></i> Done'; document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active')); currentTool = 'redact'; updateCursor(); refreshOverlays(); }
     setupOptionButtons('.rot-opt', 'deg'); setupOptionButtons('.rs-opt', 'rs');
     const wmSize = document.getElementById('et-wm-size'); if (wmSize) wmSize.oninput = () => { document.getElementById('et-wm-size-val').textContent = wmSize.value; updateEditorWmPreview(); };
     const wmOp = document.getElementById('et-wm-opacity'); if (wmOp) wmOp.oninput = () => { document.getElementById('et-wm-opacity-val').textContent = wmOp.value + '%'; updateEditorWmPreview(); };
@@ -1377,6 +1481,7 @@ async function execRotate() {
     const degrees = parseInt(activeBtn?.dataset?.deg || '90');
     const scope = document.getElementById('et-rotate-scope')?.value || 'all';
     showProgress('Rotating...');
+    await bakePendingEdits();
     const pages = currentPdfDoc.getPages();
     if (scope === 'selected') {
         const sel = document.querySelector('.page-wrapper.selected-page');
@@ -1446,6 +1551,7 @@ async function execWatermark() {
     const hex = document.getElementById('et-wm-color')?.value || '#888888';
     const r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255;
     showProgress('Adding watermark...');
+    await bakePendingEdits();
     for (const page of currentPdfDoc.getPages()) {
         const { width, height } = page.getSize();
         if (position === 'tiled') {
@@ -1471,6 +1577,7 @@ async function execWatermark() {
 }
 async function execCompress() {
     showProgress('Compressing...');
+    await bakePendingEdits();
     const origBytes = await currentPdfDoc.save();
     const originalSize = origBytes.length;
     const pdf = await pdfjsLib.getDocument(origBytes).promise;
@@ -1560,6 +1667,7 @@ async function execPageNumbers() {
     const size = parseInt(document.getElementById('et-pn-size')?.value || '12');
     const startNum = parseInt(document.getElementById('et-pn-start')?.value || '1');
     showProgress('Adding page numbers...');
+    await bakePendingEdits();
     const pages = currentPdfDoc.getPages();
     for (let i = 0; i < pages.length; i++) {
         const page = pages[i]; const { width, height } = page.getSize(); const num = String(startNum + i);
@@ -1577,6 +1685,7 @@ async function execResize() {
     const [targetW, targetH] = SIZES[sizeKey] || SIZES.a4;
     const keepAspect = document.getElementById('et-rs-aspect')?.checked ?? true;
     showProgress('Resizing...');
+    await bakePendingEdits();
     const bytes = await currentPdfDoc.save();
     const pdf = await pdfjsLib.getDocument(bytes).promise;
     const newDoc = await PDFLib.PDFDocument.create();
@@ -1598,6 +1707,7 @@ async function execDeletePages() {
     if (checkboxes.length === 0) return showToast('Select at least one page.', 'warning');
     if (checkboxes.length >= currentPdfDoc.getPageCount()) return showToast('Cannot delete all pages.', 'warning');
     showProgress('Deleting pages...');
+    await bakePendingEdits();
     const indices = Array.from(checkboxes).map(cb => parseInt(cb.value)).sort((a, b) => b - a);
     for (const idx of indices) currentPdfDoc.removePage(idx);
     await renderAllPages(); hideProgress(); closeEditorToolPanel();
