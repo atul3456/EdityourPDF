@@ -1,4 +1,4 @@
-const CACHE_NAME = 'edityourpdf-v17';
+const CACHE_NAME = 'edityourpdf-v18';
 const CORE_ASSETS = [
   './',
   './index.html',

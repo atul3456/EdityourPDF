@@ -60,22 +60,29 @@
         }
     }
 
-    function detectFontStyle(item, styles) {
+    function detectFontStyle(item, styles, page) {
+        let realName = '';
+        try {
+            const obj = page && page.commonObjs && page.commonObjs.has(item.fontName)
+                ? page.commonObjs.get(item.fontName)
+                : null;
+            if (obj && obj.name) realName = obj.name;
+        } catch (_) {}
         const name = (item.fontName || '').toLowerCase();
         const styleFamily = ((styles && styles[item.fontName] && styles[item.fontName].fontFamily) || '').toLowerCase();
-        const combined = name + ' ' + styleFamily;
-        const isBold = /bold|black|heavy|semibold|demi|700|800/.test(combined);
-        const isItalic = /italic|oblique/.test(combined);
+        const combined = (realName + ' ' + name + ' ' + styleFamily).toLowerCase();
+        const isBold = /bold|black|heavy|semibold|demi|medi|700|800|900|-b\b|_b\b/.test(combined);
+        const isItalic = /italic|oblique|-i\b|_i\b/.test(combined);
         let family = 'Helvetica, Arial, sans-serif';
-        if (/times|serif|georgia|cambria|garamond/.test(combined) && !/sans/.test(combined)) {
+        if (/times|serif|georgia|cambria|garamond|palatino|merriweather/.test(combined) && !/sans/.test(combined)) {
             family = '"Times New Roman", Georgia, serif';
-        } else if (/courier|mono|consolas/.test(combined)) {
+        } else if (/courier|mono|consolas|menlo|fira/.test(combined)) {
             family = '"Courier New", monospace';
         }
         return { family, isBold, isItalic };
     }
 
-    function groupTextLines(items, viewport, styles) {
+    function groupTextLines(items, viewport, styles, page) {
         const lines = [];
         for (const item of items) {
             if (!item.str || !item.str.trim()) continue;
@@ -85,7 +92,7 @@
             const y = tx[5] - fontHeight * 0.85;
             const width = Math.max(item.width * viewport.scale, fontHeight * 0.5);
             const height = fontHeight * 1.15;
-            const fontInfo = detectFontStyle(item, styles);
+            const fontInfo = detectFontStyle(item, styles, page);
 
             let line = lines.find(l =>
                 Math.abs(l.baseline - tx[5]) < fontHeight * 0.35 &&
@@ -137,7 +144,7 @@
                 const scale = domW / baseVP.width;
                 const vp = page.getViewport({ scale });
                 const content = await page.getTextContent();
-                const lines = groupTextLines(content.items, vp, content.styles);
+                const lines = groupTextLines(content.items, vp, content.styles, page);
 
                 lines.forEach(line => {
                     const hs = document.createElement('div');
