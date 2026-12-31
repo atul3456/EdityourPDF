@@ -12,7 +12,7 @@
 
     function clearHotspots() {
         document.querySelectorAll('.pdf-text-hotspot').forEach(el => el.remove());
-        document.querySelectorAll('.sidebar-tool-btn[data-editor-tool="edit-existing-text"]').forEach(b => b.classList.remove('active'));
+        document.getElementById('btn-edit-existing-text')?.classList.remove('active');
         editTextActive = false;
     }
 
@@ -230,7 +230,8 @@
                 return;
             }
             editTextActive = true;
-            document.querySelectorAll('.sidebar-tool-btn[data-editor-tool="edit-existing-text"]').forEach(b => b.classList.add('active'));
+            document.querySelectorAll('#bottom-toolbar .tool-btn[data-tool]').forEach(b => b.classList.remove('active'));
+            document.getElementById('btn-edit-existing-text')?.classList.add('active');
             showToast(`Found ${totalHotspots} text lines — click any text to edit or delete!`, 'success');
         } catch (err) {
             console.error(err);
@@ -240,7 +241,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-        document.querySelector('.sidebar-tool-btn[data-editor-tool="edit-existing-text"]')?.addEventListener('click', (e) => {
+        document.getElementById('btn-edit-existing-text')?.addEventListener('click', (e) => {
             e.stopImmediatePropagation();
             activateEditExistingText();
         }, true);
