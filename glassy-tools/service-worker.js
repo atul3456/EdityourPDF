@@ -1,4 +1,4 @@
-const CACHE_NAME = 'edityourpdf-v28';
+const CACHE_NAME = 'edityourpdf-v29';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -14,7 +14,8 @@ const CORE_ASSETS = [
   './image-tools.js',
   './extra-image-tools.js',
   './manifest.json',
-  './favicon.svg'
+  './favicon-48.png',
+  './favicon-192.png'
 ];
 
 self.addEventListener('install', (event) => {
