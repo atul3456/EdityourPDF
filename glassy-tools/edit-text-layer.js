@@ -1,8 +1,8 @@
 /* =====================================================================
    EDIT EXISTING PDF TEXT — EdityourPDF (Sejda-style, 100% Client-Side)
-   Extracts text positions from pdf.js, overlays clickable hotspots,
-   samples canvas background color, and lets users edit or delete text
-   directly on top of the PDF.
+   Detects PDF text lines via pdf.js, samples exact background & ink
+   colors from the rendered canvas, aligns replacement text pixel-for-
+   pixel, and lets users edit or delete text seamlessly.
    ===================================================================== */
 
 (function () {
@@ -16,22 +16,66 @@
         editTextActive = false;
     }
 
-    function sampleBackgroundHex(canvas, x, y, w, h) {
+    function toHex(r, g, b) {
+        const h = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0');
+        return `#${h(r)}${h(g)}${h(b)}`;
+    }
+
+    function sampleBgAndTextColors(canvas, x, y, w, h) {
         try {
             const ctx = canvas.getContext('2d');
             const scaleX = canvas.width / (parseFloat(canvas.style.width) || canvas.width);
             const scaleY = canvas.height / (parseFloat(canvas.style.height) || canvas.height);
-            const sx = Math.max(0, Math.min(canvas.width - 1, Math.floor((x - 2) * scaleX)));
-            const sy = Math.max(0, Math.min(canvas.height - 1, Math.floor((y + h * 0.5) * scaleY)));
-            const px = ctx.getImageData(sx, sy, 1, 1).data;
-            const toHex = (n) => n.toString(16).padStart(2, '0');
-            return `#${toHex(px[0])}${toHex(px[1])}${toHex(px[2])}`;
+
+            // Sample background from a safe pixel just outside the left edge of the text
+            const bx = Math.max(0, Math.min(canvas.width - 1, Math.floor((x - 3) * scaleX)));
+            const by = Math.max(0, Math.min(canvas.height - 1, Math.floor((y + h * 0.5) * scaleY)));
+            const bgPx = ctx.getImageData(bx, by, 1, 1).data;
+            const bgR = bgPx[0], bgG = bgPx[1], bgB = bgPx[2];
+
+            // Sample text ink = pixel inside text box with max color distance from background
+            const sx = Math.max(0, Math.floor(x * scaleX));
+            const sy = Math.max(0, Math.floor(y * scaleY));
+            const sw = Math.max(1, Math.min(canvas.width - sx, Math.ceil(w * scaleX)));
+            const sh = Math.max(1, Math.min(canvas.height - sy, Math.ceil(h * scaleY)));
+            const data = ctx.getImageData(sx, sy, sw, sh).data;
+
+            let bestDist = 0, txtR = 17, txtG = 17, txtB = 17;
+            const step = Math.max(4, Math.floor(data.length / 4 / 800) * 4);
+            for (let i = 0; i < data.length; i += step) {
+                const r = data[i], g = data[i + 1], b = data[i + 2];
+                const dist = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
+                if (dist > bestDist) {
+                    bestDist = dist;
+                    txtR = r; txtG = g; txtB = b;
+                }
+            }
+            if (bestDist < 40) {
+                const lum = 0.299 * bgR + 0.587 * bgG + 0.114 * bgB;
+                txtR = txtG = txtB = lum > 128 ? 17 : 255;
+            }
+            return { bg: toHex(bgR, bgG, bgB), text: toHex(txtR, txtG, txtB) };
         } catch (_) {
-            return '#ffffff';
+            return { bg: '#ffffff', text: '#111111' };
         }
     }
 
-    function groupTextLines(items, viewport) {
+    function detectFontStyle(item, styles) {
+        const name = (item.fontName || '').toLowerCase();
+        const styleFamily = ((styles && styles[item.fontName] && styles[item.fontName].fontFamily) || '').toLowerCase();
+        const combined = name + ' ' + styleFamily;
+        const isBold = /bold|black|heavy|semibold|demi|700|800/.test(combined);
+        const isItalic = /italic|oblique/.test(combined);
+        let family = 'Helvetica, Arial, sans-serif';
+        if (/times|serif|georgia|cambria|garamond/.test(combined) && !/sans/.test(combined)) {
+            family = '"Times New Roman", Georgia, serif';
+        } else if (/courier|mono|consolas/.test(combined)) {
+            family = '"Courier New", monospace';
+        }
+        return { family, isBold, isItalic };
+    }
+
+    function groupTextLines(items, viewport, styles) {
         const lines = [];
         for (const item of items) {
             if (!item.str || !item.str.trim()) continue;
@@ -41,17 +85,24 @@
             const y = tx[5] - fontHeight * 0.85;
             const width = Math.max(item.width * viewport.scale, fontHeight * 0.5);
             const height = fontHeight * 1.15;
+            const fontInfo = detectFontStyle(item, styles);
 
-            // Merge contiguous items on the same horizontal baseline
-            let line = lines.find(l => Math.abs(l.baseline - tx[5]) < fontHeight * 0.45 && x >= l.x - 4 && x <= l.x + l.width + fontHeight * 1.5);
+            let line = lines.find(l =>
+                Math.abs(l.baseline - tx[5]) < fontHeight * 0.35 &&
+                x >= l.x - 4 &&
+                x <= l.x + l.width + fontHeight * 1.1
+            );
             if (line) {
                 const gap = x - (line.x + line.width);
-                line.text += (gap > fontHeight * 0.2 ? ' ' : '') + item.str;
+                line.text += (gap > fontHeight * 0.18 ? ' ' : '') + item.str;
                 line.width = Math.max(line.width, (x + width) - line.x);
                 line.height = Math.max(line.height, height);
                 line.fontSize = Math.max(line.fontSize, fontHeight);
             } else {
-                lines.push({ text: item.str, x, y, width, height, fontSize: fontHeight, baseline: tx[5] });
+                lines.push({
+                    text: item.str, x, y, width, height,
+                    fontSize: fontHeight, baseline: tx[5], fontInfo
+                });
             }
         }
         return lines;
@@ -86,7 +137,7 @@
                 const scale = domW / baseVP.width;
                 const vp = page.getViewport({ scale });
                 const content = await page.getTextContent();
-                const lines = groupTextLines(content.items, vp);
+                const lines = groupTextLines(content.items, vp, content.styles);
 
                 lines.forEach(line => {
                     const hs = document.createElement('div');
@@ -99,44 +150,49 @@
 
                     hs.addEventListener('click', (e) => {
                         e.stopPropagation();
-                        const bgHex = sampleBackgroundHex(canvas, line.x, line.y, line.width, line.height);
+                        const colors = sampleBgAndTextColors(canvas, line.x, line.y, line.width, line.height);
 
-                        // 1. Place auto-cover rectangle over original text
+                        // 1. Place seamless auto-cover matching exact sampled background
                         const cover = document.createElement('div');
-                        cover.className = 'whiteout-element';
+                        cover.className = 'whiteout-element existing-text-cover';
                         cover.style.left = `${Math.max(0, line.x - 2)}px`;
                         cover.style.top = `${Math.max(0, line.y - 1)}px`;
                         cover.style.width = `${line.width + 6}px`;
-                        cover.style.height = `${line.height + 2}px`;
-                        cover.style.background = bgHex;
+                        cover.style.height = `${line.height + 3}px`;
+                        cover.style.backgroundColor = colors.bg;
                         cover.style.border = 'none';
                         overlay.appendChild(cover);
 
-                        // 2. Spawn editable text replacement at the exact same spot
+                        // 2. Spawn pixel-aligned editable text box (drag bar floats above so Y matches!)
                         const box = document.createElement('div');
                         box.className = 'added-text-element editing-existing-text';
                         box.style.left = `${Math.max(0, line.x)}px`;
                         box.style.top = `${Math.max(0, line.y)}px`;
-                        box.style.fontSize = `${Math.round(line.fontSize)}px`;
-                        box.style.color = '#111111';
+                        box.style.fontSize = `${line.fontSize.toFixed(1)}px`;
+                        box.style.color = colors.text;
+                        box.style.fontFamily = line.fontInfo.family;
+                        if (line.fontInfo.isBold) box.style.fontWeight = 'bold';
+                        if (line.fontInfo.isItalic) box.style.fontStyle = 'italic';
                         box.dataset.scale = '1';
 
                         const bar = document.createElement('div');
                         bar.className = 'element-drag-bar';
+                        bar.innerHTML = '<i class="fa-solid fa-grip-lines"></i>';
+
                         const del = document.createElement('button');
-                        del.className = 'delete-btn';
+                        del.className = 'element-delete-btn';
                         del.title = 'Delete this text';
                         del.innerHTML = '×';
                         del.addEventListener('click', (ev) => {
                             ev.stopPropagation();
-                            box.remove(); // Leaves cover behind => text deleted!
+                            box.remove(); // Leaves background cover => text cleanly deleted
                         });
 
                         const txt = document.createElement('div');
                         txt.className = 'text-content';
                         txt.contentEditable = 'true';
                         txt.innerText = line.text;
-                        txt.style.minWidth = `${Math.max(30, line.width)}px`;
+                        txt.style.minWidth = `${Math.max(24, line.width)}px`;
 
                         box.appendChild(bar);
                         box.appendChild(del);
@@ -146,6 +202,15 @@
 
                         hs.remove();
                         txt.focus();
+                        // Place cursor cleanly at end of text
+                        try {
+                            const range = document.createRange();
+                            range.selectNodeContents(txt);
+                            range.collapse(false);
+                            const sel = window.getSelection();
+                            sel.removeAllRanges();
+                            sel.addRange(range);
+                        } catch (_) {}
                     });
 
                     overlay.appendChild(hs);
@@ -173,7 +238,6 @@
             activateEditExistingText();
         }, true);
 
-        // Auto-turn off hotspots when user switches to another bottom tool
         document.querySelectorAll('#bottom-toolbar .tool-btn[data-tool]').forEach(btn => {
             btn.addEventListener('click', () => { if (editTextActive) clearHotspots(); });
         });
