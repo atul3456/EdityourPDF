@@ -1179,18 +1179,34 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.disabled = true;
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
         try {
-            const res = await fetch('https://formspree.io/f/mbdzjdyw', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-                body: JSON.stringify({ name, rating: rating + ' Stars', message: msg })
-            });
-            if (res.ok) {
+            const payload = { name, rating: rating + ' Stars', message: msg };
+            const scriptUrl = (typeof CONFIG !== 'undefined' && CONFIG.FEEDBACK_SCRIPT_URL) ? CONFIG.FEEDBACK_SCRIPT_URL : '';
+            const useSheet = scriptUrl && scriptUrl.startsWith('https://script.google.com/');
+            if (useSheet) {
+                await fetch(scriptUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
                 showToast('Thank you for your feedback! 🙏', 'success');
                 document.getElementById('feedback-message').value = '';
                 document.getElementById('feedback-name').value = '';
                 document.querySelectorAll('.star-rating .star').forEach(s => s.classList.remove('active'));
             } else {
-                showToast('Error sending feedback. Please try again.', 'error');
+                const res = await fetch('https://formspree.io/f/mbdzjdyw', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    showToast('Thank you for your feedback! 🙏', 'success');
+                    document.getElementById('feedback-message').value = '';
+                    document.getElementById('feedback-name').value = '';
+                    document.querySelectorAll('.star-rating .star').forEach(s => s.classList.remove('active'));
+                } else {
+                    showToast('Error sending feedback. Please try again.', 'error');
+                }
             }
         } catch (err) {
             showToast('Network error while sending feedback.', 'error');

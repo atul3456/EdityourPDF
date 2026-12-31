@@ -122,24 +122,33 @@
                             found a bug? Let us know!</p>
                     </div>
 
-                    <form id="feedback-form" style="display: flex; flex-direction: column; gap: 20px; margin-bottom: 30px;"
-                        onsubmit="event.preventDefault(); alert('Thank you for your feedback!'); window.location.href='index.html';">
+                    <form id="feedback-form" style="display: flex; flex-direction: column; gap: 18px; margin-bottom: 30px;">
                         <div>
-                            <label style="color: #fff; font-size: 0.9rem; margin-bottom: 5px; display: block;">Your Email
-                                (optional)</label>
-                            <input type="email" class="glass-input" style="width: 100%; box-sizing: border-box;"
-                                placeholder="john@example.com">
+                            <label style="color: #fff; font-size: 0.9rem; margin-bottom: 5px; display: block;">Your Name (optional)</label>
+                            <input type="text" id="fb-page-name" class="glass-input" style="width: 100%; box-sizing: border-box;" placeholder="Atul">
                         </div>
                         <div>
-                            <label style="color: #fff; font-size: 0.9rem; margin-bottom: 5px; display: block;">Message <span
-                                    style="color:#ff0076">*</span></label>
-                            <textarea class="glass-input"
-                                style="width: 100%; box-sizing: border-box; min-height: 120px; resize: vertical;"
-                                placeholder="Tell us what you think..." required></textarea>
+                            <label style="color: #fff; font-size: 0.9rem; margin-bottom: 5px; display: block;">Your Email (optional)</label>
+                            <input type="email" id="fb-page-email" class="glass-input" style="width: 100%; box-sizing: border-box;" placeholder="john@example.com">
                         </div>
-                        <button type="submit" class="glass-btn primary" style="width: 100%; justify-content: center;">
+                        <div>
+                            <label style="color: #fff; font-size: 0.9rem; margin-bottom: 6px; display: block;">Rating</label>
+                            <div class="star-rating" id="fb-page-stars" style="display:flex;gap:8px;font-size:1.5rem;cursor:pointer;">
+                                <span class="star" data-val="1">★</span>
+                                <span class="star" data-val="2">★</span>
+                                <span class="star" data-val="3">★</span>
+                                <span class="star" data-val="4">★</span>
+                                <span class="star" data-val="5">★</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label style="color: #fff; font-size: 0.9rem; margin-bottom: 5px; display: block;">Message <span style="color:#ff0076">*</span></label>
+                            <textarea id="fb-page-message" class="glass-input" style="width: 100%; box-sizing: border-box; min-height: 120px; resize: vertical;" placeholder="Tell us what you think..." required></textarea>
+                        </div>
+                        <button type="submit" id="fb-page-submit" class="glass-btn primary" style="width: 100%; justify-content: center;">
                             <i class="fa-solid fa-paper-plane"></i> Send Feedback
                         </button>
+                        <p id="fb-page-status" style="text-align:center;font-size:0.9rem;margin:0;color:#6ee7b7;"></p>
                     </form>
 
                     <div style="text-align: center;">
@@ -180,6 +189,63 @@
                 });
             }
         });
+    </script>
+    <script src="config.js"></script>
+    <script>
+        (function () {
+            const stars = document.querySelectorAll('#fb-page-stars .star');
+            stars.forEach((star, idx) => {
+                star.addEventListener('click', () => {
+                    stars.forEach((s, i) => s.classList.toggle('active', i <= idx));
+                });
+            });
+            document.getElementById('feedback-form')?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = document.getElementById('fb-page-submit');
+                const status = document.getElementById('fb-page-status');
+                const message = document.getElementById('fb-page-message').value.trim();
+                const name = document.getElementById('fb-page-name').value.trim() || 'Anonymous';
+                const email = document.getElementById('fb-page-email').value.trim();
+                const rating = document.querySelectorAll('#fb-page-stars .star.active').length || 0;
+                if (!message) return;
+
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
+                status.textContent = '';
+
+                const payload = { name, email, rating: rating ? `${rating} Stars` : 'No rating', message };
+                const scriptUrl = (typeof CONFIG !== 'undefined' && CONFIG.FEEDBACK_SCRIPT_URL) ? CONFIG.FEEDBACK_SCRIPT_URL : '';
+                const useSheet = scriptUrl && scriptUrl.startsWith('https://script.google.com/');
+
+                try {
+                    if (useSheet) {
+                        await fetch(scriptUrl, {
+                            method: 'POST',
+                            mode: 'no-cors',
+                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                            body: JSON.stringify(payload)
+                        });
+                    } else {
+                        const res = await fetch('https://formspree.io/f/mbdzjdyw', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (!res.ok) throw new Error('Submit failed');
+                    }
+                    status.style.color = '#6ee7b7';
+                    status.textContent = 'Thank you for your feedback! 🙏';
+                    e.target.reset();
+                    stars.forEach(s => s.classList.remove('active'));
+                } catch (err) {
+                    status.style.color = '#f87171';
+                    status.textContent = 'Failed to send feedback. Please try again.';
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send Feedback';
+                }
+            });
+        })();
     </script>
     <script src="theme.js?v=1"></script>
 </body>

@@ -4,6 +4,10 @@
 const CONFIG = {
     // ── Gemini AI (used for: Summarize PDF) ──
     // Get your FREE API key from: https://aistudio.google.com/app/apikey
-    GEMINI_API_KEY: "YOUR_GEMINI_API_KEY_HERE"
+    GEMINI_API_KEY: "YOUR_GEMINI_API_KEY_HERE",
+
+    // ── Google Sheet Feedback Web App URL (optional — free & unlimited!) ──
+    // Paste your https://script.google.com/macros/s/.../exec URL here
+    FEEDBACK_SCRIPT_URL: "YOUR_APPS_SCRIPT_EXEC_URL_HERE"
 };
 
