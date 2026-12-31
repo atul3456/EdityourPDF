@@ -2381,9 +2381,9 @@ async function processSummarize() {
 
         const prompt = `${instruction}\n\n---DOCUMENT START---\n${fullText}\n---DOCUMENT END---`;
 
-        // Step 3: Auto-select best currently available Gemini Flash model (future-proof!)
+        // Step 3: Auto-select best currently available Gemini Flash model (prefer newest 3.x+)
         statusEl.innerText = 'Sending to Gemini AI…';
-        let modelName = 'gemini-2.5-flash';
+        let modelName = 'gemini-3.5-flash-lite';
         try {
             const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
             if (listRes.ok) {
@@ -2392,13 +2392,14 @@ async function processSummarize() {
                     m.supportedGenerationMethods &&
                     m.supportedGenerationMethods.includes('generateContent') &&
                     /gemini/i.test(m.name) &&
-                    !/embedding|imagen|veo|tts|audio|live/i.test(m.name)
+                    !/embedding|imagen|veo|tts|audio|live|2\.5-flash$|2\.0-flash/i.test(m.name)
                 );
                 const pick =
-                    usable.find(m => /gemini-2\.5-flash$/i.test(m.name.replace(/^models\//, ''))) ||
-                    usable.find(m => /gemini-2\.0-flash$/i.test(m.name.replace(/^models\//, ''))) ||
-                    usable.find(m => /flash/i.test(m.name) && !/lite|thinking|image/i.test(m.name)) ||
-                    usable.find(m => /flash/i.test(m.name)) ||
+                    usable.find(m => /gemini-3\.5-flash-lite/i.test(m.name)) ||
+                    usable.find(m => /gemini-3.*flash-lite/i.test(m.name)) ||
+                    usable.find(m => /gemini-3.*flash/i.test(m.name)) ||
+                    usable.find(m => /flash-lite/i.test(m.name)) ||
+                    usable.find(m => /flash/i.test(m.name) && !/thinking|image/i.test(m.name)) ||
                     usable[0];
                 if (pick && pick.name) modelName = pick.name.replace(/^models\//, '');
             }
