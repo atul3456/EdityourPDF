@@ -393,10 +393,83 @@ function setupSignatureModal() {
     document.getElementById('sig-type-input').addEventListener('input', (e) => {
         document.getElementById('sig-type-preview').textContent = e.target.value || '';
     });
+    let uploadedSigImg = null;
+
+    function processUploadedSignature() {
+        if (!uploadedSigImg) return;
+        const removeBg = !!document.getElementById('sig-remove-bg')?.checked;
+        const darkenInk = !!document.getElementById('sig-darken-ink')?.checked;
+        const threshold = parseInt(document.getElementById('sig-bg-threshold')?.value || '200', 10);
+        const valEl = document.getElementById('sig-bg-threshold-val');
+        if (valEl) valEl.textContent = threshold;
+        const threshRow = document.getElementById('sig-thresh-row');
+        if (threshRow) threshRow.style.opacity = removeBg ? '1' : '0.4';
+
+        const preview = document.getElementById('sig-upload-preview');
+        const target = preview || sigCanvas;
+        const W = target.width, H = target.height;
+        const tCtx = target.getContext('2d');
+        tCtx.clearRect(0, 0, W, H);
+
+        // Preserve aspect ratio cleanly
+        const fit = Math.min((W - 16) / uploadedSigImg.naturalWidth, (H - 16) / uploadedSigImg.naturalHeight);
+        const dw = uploadedSigImg.naturalWidth * fit;
+        const dh = uploadedSigImg.naturalHeight * fit;
+        const dx = (W - dw) / 2;
+        const dy = (H - dh) / 2;
+        tCtx.drawImage(uploadedSigImg, dx, dy, dw, dh);
+
+        if (removeBg || darkenInk) {
+            const imgData = tCtx.getImageData(0, 0, W, H);
+            const d = imgData.data;
+            for (let i = 0; i < d.length; i += 4) {
+                if (d[i + 3] === 0) continue;
+                const r = d[i], g = d[i + 1], b = d[i + 2];
+                const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                if (removeBg) {
+                    if (lum >= threshold) {
+                        d[i + 3] = 0; // Fully transparent paper!
+                        continue;
+                    } else if (lum >= threshold - 35) {
+                        // Soft feather near ink edges so strokes look smooth & natural
+                        const ratio = (threshold - lum) / 35;
+                        d[i + 3] = Math.round(d[i + 3] * ratio);
+                    }
+                }
+                if (darkenInk && d[i + 3] > 0) {
+                    d[i] = Math.max(0, Math.round(r * 0.65));
+                    d[i + 1] = Math.max(0, Math.round(g * 0.65));
+                    d[i + 2] = Math.max(0, Math.round(b * 0.72)); // Keeps real blue/black pen look crisp!
+                }
+            }
+            tCtx.putImageData(imgData, 0, 0);
+        }
+
+        // Mirror processed transparent PNG onto main sigCanvas
+        sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+        const mFit = Math.min((sigCanvas.width - 16) / W, (sigCanvas.height - 16) / H);
+        const mw = W * mFit, mh = H * mFit;
+        sigCtx.drawImage(target, (sigCanvas.width - mw) / 2, (sigCanvas.height - mh) / 2, mw, mh);
+    }
+
     document.getElementById('sig-upload-input').addEventListener('change', (e) => {
         const file = e.target.files[0];
-        if (file) { const reader = new FileReader(); reader.onload = (v) => { const img = new Image(); img.onload = () => { sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height); sigCtx.drawImage(img, 0, 0, 500, 200); }; img.src = v.target.result; }; reader.readAsDataURL(file); }
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (v) => {
+            const img = new Image();
+            img.onload = () => {
+                uploadedSigImg = img;
+                processUploadedSignature();
+                showToast('Background auto-removed! Adjust slider if needed.', 'success');
+            };
+            img.src = v.target.result;
+        };
+        reader.readAsDataURL(file);
     });
+    document.getElementById('sig-remove-bg')?.addEventListener('change', processUploadedSignature);
+    document.getElementById('sig-darken-ink')?.addEventListener('change', processUploadedSignature);
+    document.getElementById('sig-bg-threshold')?.addEventListener('input', processUploadedSignature);
 }
 function toggleSigTab(tab) {
     document.getElementById('sig-draw-area').classList.toggle('hidden', tab !== 'draw');

@@ -1581,8 +1581,24 @@
                 <input type="text" id="sig-type-input" placeholder="Type your name here...">
                 <div id="sig-type-preview" style="font-family:'Dancing Script',cursive;"></div>
             </div>
-            <div id="sig-upload-area" class="hidden" style="width:100%;padding:20px;">
-                <input type="file" id="sig-upload-input" accept="image/png" class="glass-input">
+            <div id="sig-upload-area" class="hidden" style="width:100%;padding:16px;text-align:left;">
+                <input type="file" id="sig-upload-input" accept="image/*" class="glass-input" style="width:100%;">
+                <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px;font-size:0.84rem;color:#e2e8f0;">
+                    <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                        <input type="checkbox" id="sig-remove-bg" checked> Auto-remove paper background (Transparent)
+                    </label>
+                    <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                        <input type="checkbox" id="sig-darken-ink" checked> Enhance pen ink
+                    </label>
+                </div>
+                <div id="sig-thresh-row" style="display:flex;align-items:center;gap:10px;margin-top:10px;font-size:0.82rem;color:#a5b4fc;">
+                    <span>Sensitivity:</span>
+                    <input type="range" id="sig-bg-threshold" min="110" max="248" value="200" style="flex:1;">
+                    <span id="sig-bg-threshold-val">200</span>
+                </div>
+                <div style="margin-top:12px;text-align:center;background:repeating-conic-gradient(#d1d5db 0% 25%, #f3f4f6 0% 50%) 50% / 16px 16px;border-radius:10px;padding:8px;">
+                    <canvas id="sig-upload-preview" width="460" height="160" style="max-width:100%;height:auto;display:block;margin:0 auto;"></canvas>
+                </div>
             </div>
             <div class="modal-actions">
                 <button id="btn-clear-sig" class="glass-btn danger">Clear</button>
@@ -1755,7 +1771,7 @@
 
     <!-- Scripts -->
     <script src="advanced-tools.js?v=8"></script>
-    <script src="pdf-manager.js?v=19"></script>
+    <script src="pdf-manager.js?v=20"></script>
     <script src="edit-text-layer.js?v=4"></script>
     <script src="real-eraser.js?v=3"></script>
     <script src="extra-tools.js?v=1"></script>
