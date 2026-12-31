@@ -54,12 +54,15 @@
             if (progBar) progBar.style.width = '20%';
 
             const modelFile = scale === 4 ? '4x.min.js' : '2x.min.js';
-            const modelGlobalCandidates = scale === 4
-                ? ['ESRGANSlim4x', '@upscalerjs/esrgan-slim/4x']
-                : ['ESRGANSlim2x', '@upscalerjs/esrgan-slim/2x'];
+            const modelKey = scale === 4 ? 'ESRGANSlim4x' : 'ESRGANSlim2x';
 
             await loadScript(`https://cdn.jsdelivr.net/npm/@upscalerjs/esrgan-slim@latest/dist/umd/${modelFile}`);
             if (progBar) progBar.style.width = '40%';
+
+            const model = window[modelKey];
+            if (!model) throw new Error(`Model ${modelKey} failed to initialize.`);
+            // Satisfy upscaler.min.js UMD global dependency without loading a duplicate default model
+            window.DefaultUpscalerJSModel = model;
 
             await loadScript('https://cdn.jsdelivr.net/npm/upscaler@latest/dist/browser/umd/upscaler.min.js');
             if (progBar) progBar.style.width = '50%';
@@ -67,10 +70,8 @@
             if (typeof window.Upscaler !== 'function') {
                 throw new Error('UpscalerJS failed to initialize.');
             }
-
-            let model = undefined;
-            for (const key of modelGlobalCandidates) {
-                if (window[key]) { model = window[key]; break; }
+            if (window.tf && typeof window.tf.ready === 'function') {
+                await window.tf.ready();
             }
 
             // Cap large inputs to prevent mobile browser out-of-memory crashes
@@ -91,10 +92,11 @@
 
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enhancing with AI...';
 
-            const upscaler = model ? new window.Upscaler({ model }) : new window.Upscaler();
+            const upscaler = new window.Upscaler({ model });
             resultDataUrl = await upscaler.upscale(inputCanvas, {
                 patchSize: 64,
                 padding: 4,
+                output: 'base64',
                 progress: (percent) => {
                     const pct = Math.min(99, Math.round(50 + percent * 49));
                     if (progBar) progBar.style.width = pct + '%';
