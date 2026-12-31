@@ -997,6 +997,41 @@ body {
     border: none !important;
 }
 
+/* --- Real Freehand Eraser --- */
+.eraser-overlay-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 12;
+    pointer-events: none;
+}
+
+body.real-eraser-active .eraser-overlay-canvas {
+    pointer-events: auto;
+    cursor: crosshair;
+    touch-action: none;
+}
+
+.eraser-size-bar {
+    position: fixed;
+    top: 76px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(10, 14, 30, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+    font-size: 0.82rem;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
 /* Overlay elements: Text & Image */
 .added-text-element,
 .added-image-element {

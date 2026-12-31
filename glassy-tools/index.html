@@ -84,7 +84,7 @@
     <!-- Markdown Parser -->
     <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script defer src="config.js"></script>
-    <link rel="stylesheet" href="style.css?v=22">
+    <link rel="stylesheet" href="style.css?v=23">
 </head>
 
 <body>
@@ -1608,8 +1608,11 @@
             <button class="tool-btn" data-tool="image" title="Add Image">
                 <i class="fa-regular fa-image"></i> <span>Image</span>
             </button>
-            <button class="tool-btn" data-tool="whiteout" title="Eraser / Whiteout">
-                <i class="fa-solid fa-eraser"></i> <span>Whiteout</span>
+            <button class="tool-btn" data-tool="whiteout" title="Whiteout Box">
+                <i class="fa-solid fa-square"></i> <span>Whiteout</span>
+            </button>
+            <button class="tool-btn" id="btn-real-eraser" title="Real Freehand Eraser">
+                <i class="fa-solid fa-eraser"></i> <span>Erase</span>
             </button>
             <button class="tool-btn" data-tool="crop" title="Edge Crop">
                 <i class="fa-solid fa-crop-simple"></i> <span>Crop</span>
@@ -1752,8 +1755,9 @@
 
     <!-- Scripts -->
     <script src="advanced-tools.js?v=8"></script>
-    <script src="pdf-manager.js?v=17"></script>
+    <script src="pdf-manager.js?v=18"></script>
     <script src="edit-text-layer.js?v=4"></script>
+    <script src="real-eraser.js?v=1"></script>
     <script src="extra-tools.js?v=1"></script>
 
     <!-- Rotate radio sync & PWA registration -->

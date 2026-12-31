@@ -878,6 +878,10 @@ async function applyChangesIntoDoc() {
         const domH = parseFloat(w.dataset.originalHeight) || 1;
         const sx = width / domW; const sy = height / domH;
 
+        if (typeof window.applyRealEraserToPage === 'function') {
+            await window.applyRealEraserToPage(w, p, currentPdfDoc);
+        }
+
         w.querySelectorAll('.whiteout-element').forEach(we => {
             const l = parseFloat(we.style.left) || 0, t = parseFloat(we.style.top) || 0;
             const wd = parseFloat(we.style.width) || 0, ht = parseFloat(we.style.height) || 0;
