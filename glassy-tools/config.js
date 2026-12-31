@@ -8,6 +8,6 @@ const CONFIG = {
 
     // ── Google Sheet Feedback Web App URL (optional — free & unlimited!) ──
     // Paste your https://script.google.com/macros/s/.../exec URL here
-    FEEDBACK_SCRIPT_URL: "YOUR_APPS_SCRIPT_EXEC_URL_HERE"
+    FEEDBACK_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwefI-kTcC9Rtc2XDcoi_AZgsw7wqMOdG19BHcXFRVaqlHrReXHwYhZK_v1d76Igdql/exec"
 };
 
