@@ -832,6 +832,23 @@ body {
     padding-left: 0;
 }
 
+/* Center upload box + Back to Home cleanly before a PDF is loaded */
+#editor-workspace:has(#editor-body.hidden) {
+    justify-content: center;
+    padding: 40px 20px;
+}
+
+#editor-workspace #pdf-drop-zone {
+    width: 100%;
+    max-width: 480px;
+    padding: 3.5rem 2rem;
+}
+
+#editor-workspace #btn-editor-home-initial {
+    margin-top: 20px !important;
+    flex-shrink: 0;
+}
+
 .pdf-scroll-view {
     display: flex;
     flex-direction: column;
