@@ -2266,6 +2266,15 @@ function setupSummarizeTool() {
     const processBtn = document.getElementById('btn-process-summarize');
     if (processBtn) processBtn.addEventListener('click', processSummarize);
 
+    // Pre-fill saved BYOK Gemini API key from localStorage (never stored on GitHub!)
+    const keyInp = document.getElementById('summarize-api-key');
+    if (keyInp) {
+        try { keyInp.value = localStorage.getItem('edityourpdf-gemini-key') || ''; } catch (_) {}
+        keyInp.addEventListener('input', () => {
+            try { localStorage.setItem('edityourpdf-gemini-key', keyInp.value.trim()); } catch (_) {}
+        });
+    }
+
     const copyBtn = document.getElementById('btn-copy-summary');
     if (copyBtn) copyBtn.addEventListener('click', () => {
         if (!lastSummaryText) return;
@@ -2312,10 +2321,13 @@ function handleSummarizeFile(file) {
 async function processSummarize() {
     if (!summarizeFile) return;
 
-    // Check API key
-    const apiKey = (typeof CONFIG !== 'undefined' && CONFIG.GEMINI_API_KEY) ? CONFIG.GEMINI_API_KEY : '';
-    if (!apiKey || apiKey === 'YOUR_GEMINI_API_KEY_HERE') {
-        showToast('Gemini API key not configured. Please update config.js.', 'error');
+    // Check API key (prefer user's own localStorage BYOK key, never hardcoded in public GitHub)
+    const userKey = (document.getElementById('summarize-api-key')?.value || '').trim() || (localStorage.getItem('edityourpdf-gemini-key') || '').trim();
+    const configKey = (typeof CONFIG !== 'undefined' && CONFIG.GEMINI_API_KEY && !CONFIG.GEMINI_API_KEY.includes('YOUR_GEMINI')) ? CONFIG.GEMINI_API_KEY : '';
+    const apiKey = userKey || configKey;
+    if (!apiKey) {
+        showToast('Please paste your free Gemini API key above (saved only in your browser).', 'warning');
+        document.getElementById('summarize-api-key')?.focus();
         return;
     }
 
