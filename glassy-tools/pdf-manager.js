@@ -236,8 +236,8 @@ async function renderAllPages() {
     document.getElementById('pdf-main-container').style.transform = 'scale(1)';
     document.getElementById('zoom-level-display').innerText = '100%';
 
-    // HiDPI: render at 2x resolution for sharp text
-    const pixelRatio = Math.max(window.devicePixelRatio || 1, 2);
+    // Balanced HiDPI: cap at 1.5x so pages stay sharp without killing scroll GPU memory
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
 
     for (let i = 1; i <= pdf.numPages; i++) {
         const page = await pdf.getPage(i);
@@ -271,9 +271,9 @@ async function renderAllPages() {
         overlay.className = 'interaction-layer cursor-tool';
         overlay.addEventListener('mousedown', (e) => handleOverlayInteraction(e, overlay));
         overlay.addEventListener('touchstart', (e) => {
-            // Only intercept touch for active tools, let cursor mode scroll normally
+            // Only intercept touch for active tools, let cursor mode scroll natively at 60fps
             if (currentTool !== 'cursor') handleOverlayInteraction(e, overlay);
-        }, { passive: false });
+        }, { passive: true });
         wrapper.appendChild(canvas);
         wrapper.appendChild(overlay);
         pdfMainContainer.appendChild(wrapper);
@@ -1167,8 +1167,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
     if (pdfMainContainer) {
+        let snapTimer = null;
         const obs = new MutationObserver(() => {
-            if (!isRestoringHistory) snapshotEditor();
+            if (isRestoringHistory) return;
+            clearTimeout(snapTimer);
+            snapTimer = setTimeout(snapshotEditor, 300);
         });
         obs.observe(pdfMainContainer, { childList: true, subtree: true });
     }
