@@ -213,5 +213,60 @@
                 e.preventDefault(); e.stopImmediatePropagation(); redoStroke();
             }
         }, true);
+
+        // --- Select & Delete Whiteout / Redact Boxes (Keyboard Delete + Mobile × button) ---
+        let selectedBox = null;
+
+        function deselectBox() {
+            if (!selectedBox) return;
+            selectedBox.classList.remove('selected-overlay-box');
+            selectedBox.querySelector('.box-delete-btn')?.remove();
+            selectedBox = null;
+        }
+
+        function deleteSelectedBox() {
+            if (!selectedBox) return;
+            const target = selectedBox;
+            deselectBox();
+            target.remove();
+            showToast('Box deleted.', 'info');
+        }
+
+        function selectBox(box) {
+            if (selectedBox === box) return;
+            deselectBox();
+            selectedBox = box;
+            box.classList.add('selected-overlay-box');
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'element-delete-btn box-delete-btn';
+            delBtn.title = 'Delete box (Delete key)';
+            delBtn.innerHTML = '×';
+            delBtn.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                deleteSelectedBox();
+            });
+            box.appendChild(delBtn);
+        }
+
+        document.addEventListener('click', (e) => {
+            const box = e.target.closest('.whiteout-element:not(.existing-text-cover), .redact-element');
+            if (box) {
+                e.stopPropagation();
+                selectBox(box);
+            } else if (!e.target.closest('.box-delete-btn')) {
+                deselectBox();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (!selectedBox) return;
+            const tag = document.activeElement?.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || document.activeElement?.isContentEditable) return;
+            if (e.key === 'Delete' || e.key === 'Backspace') {
+                e.preventDefault();
+                deleteSelectedBox();
+            }
+        });
     });
 })();

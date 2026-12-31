@@ -1038,6 +1038,27 @@ body.real-eraser-active .eraser-overlay-canvas {
     width: 90px;
 }
 
+/* --- Selected Whiteout / Redact Box (Delete via Keyboard or Tap ×) --- */
+.whiteout-element:not(.existing-text-cover),
+.redact-element {
+    cursor: pointer;
+}
+
+.selected-overlay-box {
+    outline: 2px solid #00e5ff !important;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgba(0, 229, 255, 0.25);
+    z-index: 30 !important;
+}
+
+.box-delete-btn {
+    opacity: 1 !important;
+    transform: scale(1) !important;
+    top: -12px !important;
+    right: -12px !important;
+    pointer-events: auto !important;
+}
+
 /* Overlay elements: Text & Image */
 .added-text-element,
 .added-image-element {
