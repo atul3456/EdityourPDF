@@ -49,14 +49,14 @@
         if (progBar) progBar.style.width = '5%';
 
         try {
-            setStatus('Loading TensorFlow.js & UpscalerJS (first time only)...');
-            await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js');
+            setStatus('Loading local TensorFlow.js & UpscalerJS...');
+            await loadScript('../vendor/upscaler/tf.min.js');
             if (progBar) progBar.style.width = '20%';
 
             const modelFile = scale === 4 ? '4x.min.js' : '2x.min.js';
             const modelKey = scale === 4 ? 'ESRGANSlim4x' : 'ESRGANSlim2x';
 
-            await loadScript(`https://cdn.jsdelivr.net/npm/@upscalerjs/esrgan-slim@latest/dist/umd/${modelFile}`);
+            await loadScript(`../vendor/upscaler/${modelFile}`);
             if (progBar) progBar.style.width = '40%';
 
             const model = window[modelKey];
@@ -64,7 +64,7 @@
             // Satisfy upscaler.min.js UMD global dependency without loading a duplicate default model
             window.DefaultUpscalerJSModel = model;
 
-            await loadScript('https://cdn.jsdelivr.net/npm/upscaler@latest/dist/browser/umd/upscaler.min.js');
+            await loadScript('../vendor/upscaler/upscaler.min.js');
             if (progBar) progBar.style.width = '50%';
 
             if (typeof window.Upscaler !== 'function') {
