@@ -621,7 +621,7 @@ body {
 }
 
 #pdf-drop-zone {
-    margin: auto;
+    margin: 0;
 }
 
 .highlight {
