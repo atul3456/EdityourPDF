@@ -11,6 +11,25 @@
     let eraserActive = false;
     let brushSize = 24;
     let erasing = false;
+    const strokeHistory = []; // Array of { canvas, before, after }
+    const strokeRedo = [];
+
+    function undoStroke() {
+        const item = strokeHistory.pop();
+        if (!item) { showToast('Nothing to undo.', 'info'); return; }
+        item.canvas.getContext('2d').putImageData(item.before, 0, 0);
+        strokeRedo.push(item);
+        const stillDirty = strokeHistory.some(h => h.canvas === item.canvas);
+        if (!stillDirty) delete item.canvas.dataset.dirty;
+    }
+
+    function redoStroke() {
+        const item = strokeRedo.pop();
+        if (!item) { showToast('Nothing to redo.', 'info'); return; }
+        item.canvas.getContext('2d').putImageData(item.after, 0, 0);
+        item.canvas.dataset.dirty = '1';
+        strokeHistory.push(item);
+    }
 
     function getSizeBar() {
         let bar = document.getElementById('eraser-size-bar');
@@ -19,9 +38,11 @@
             bar.id = 'eraser-size-bar';
             bar.className = 'eraser-size-bar hidden';
             bar.innerHTML = `
-                <span><i class="fa-solid fa-eraser"></i> Eraser Size</span>
+                <span><i class="fa-solid fa-eraser"></i></span>
                 <input type="range" id="eraser-size-range" min="8" max="64" value="${brushSize}">
                 <span id="eraser-size-val">${brushSize}px</span>
+                <button type="button" id="btn-eraser-undo" class="chip-action-btn" title="Undo stroke (Ctrl+Z)"><i class="fa-solid fa-rotate-left"></i></button>
+                <button type="button" id="btn-eraser-redo" class="chip-action-btn" title="Redo stroke (Ctrl+Y)"><i class="fa-solid fa-rotate-right"></i></button>
                 <button type="button" id="btn-eraser-done" class="chip-action-btn">Done</button>
             `;
             document.body.appendChild(bar);
@@ -29,6 +50,8 @@
                 brushSize = parseInt(e.target.value, 10) || 24;
                 bar.querySelector('#eraser-size-val').textContent = brushSize + 'px';
             });
+            bar.querySelector('#btn-eraser-undo').addEventListener('click', undoStroke);
+            bar.querySelector('#btn-eraser-redo').addEventListener('click', redoStroke);
             bar.querySelector('#btn-eraser-done').addEventListener('click', disableEraser);
         }
         return bar;
@@ -77,11 +100,13 @@
         const ctx = ec.getContext('2d');
         let strokeColor = '#ffffff';
         let lastX = 0, lastY = 0;
+        let beforeSnap = null;
 
         const start = (e) => {
             if (!eraserActive) return;
             e.preventDefault();
             e.stopPropagation();
+            beforeSnap = ctx.getImageData(0, 0, ec.width, ec.height);
             const pt = getClientXY(e);
             const rect = ec.getBoundingClientRect();
             const sx = ec.width / rect.width;
@@ -118,7 +143,17 @@
             lastX = x; lastY = y;
         };
 
-        const end = () => { erasing = false; };
+        const end = () => {
+            if (!erasing) return;
+            erasing = false;
+            if (beforeSnap) {
+                const afterSnap = ctx.getImageData(0, 0, ec.width, ec.height);
+                strokeHistory.push({ canvas: ec, before: beforeSnap, after: afterSnap });
+                if (strokeHistory.length > 20) strokeHistory.shift();
+                strokeRedo.length = 0;
+                beforeSnap = null;
+            }
+        };
 
         ec.addEventListener('mousedown', start);
         ec.addEventListener('mousemove', move);
@@ -169,5 +204,14 @@
         document.querySelectorAll('#bottom-toolbar .tool-btn[data-tool]').forEach(btn => {
             btn.addEventListener('click', () => { if (eraserActive) disableEraser(); });
         });
+
+        document.addEventListener('keydown', (e) => {
+            if (!eraserActive) return;
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+                e.preventDefault(); e.stopImmediatePropagation(); undoStroke();
+            } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) {
+                e.preventDefault(); e.stopImmediatePropagation(); redoStroke();
+            }
+        }, true);
     });
 })();
