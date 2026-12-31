@@ -4360,4 +4360,19 @@ html, body, .app-container {
         padding: 7px 11px;
         font-size: 0.8rem;
     }
+
+    /* Fix double padding-top gap below navbar on mobile */
+    main.glass-content.full-width {
+        padding-top: 60px !important;
+    }
+
+    main.glass-content.full-width > section.glass-content.full-width {
+        padding-top: 12px !important;
+        min-height: auto !important;
+    }
+
+    /* Hide desktop keyboard-shortcuts button on touch phones */
+    #btn-show-shortcuts {
+        display: none !important;
+    }
 }
