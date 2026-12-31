@@ -236,8 +236,8 @@ async function renderAllPages() {
     document.getElementById('pdf-main-container').style.transform = 'scale(1)';
     document.getElementById('zoom-level-display').innerText = '100%';
 
-    // Balanced HiDPI: cap at 1.5x so pages stay sharp without killing scroll GPU memory
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+    // Sharp HiDPI: render at 2x minimum (capped at 2.5x) for crisp text + smooth scroll
+    const pixelRatio = Math.min(Math.max(window.devicePixelRatio || 1, 2), 2.5);
 
     for (let i = 1; i <= pdf.numPages; i++) {
         const page = await pdf.getPage(i);
