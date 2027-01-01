@@ -107,18 +107,50 @@ def enhance(image: Image.Image, scale: int = 2, face_enhance: bool = True) -> Im
     return Image.fromarray(cv2.cvtColor(output_bgr, cv2.COLOR_BGR2RGB))
 
 
-demo = gr.Interface(
-    fn=enhance,
-    inputs=[
-        gr.Image(type="pil", label="Upload Photo"),
-        gr.Dropdown(choices=[2, 4], value=2, label="Upscale Factor"),
-        gr.Checkbox(value=True, label="Restore Face, Hair & Skin Texture (GFPGAN)"),
-    ],
-    outputs=gr.Image(type="pil", label="Enhanced Result"),
-    title="EdityourPDF — Real-ESRGAN + GFPGAN AI Enhancer",
-    description="100% free real AI super-resolution & face/hair/skin texture restoration.",
-    api_name="enhance",
-)
+_rembg_session = None
+
+
+def get_rembg_session():
+    global _rembg_session
+    if _rembg_session is None:
+        from rembg import new_session
+        _rembg_session = new_session("u2net")
+    return _rembg_session
+
+
+@gpu_decorator
+def remove_bg(image: Image.Image) -> Image.Image:
+    if image is None:
+        raise gr.Error("Please upload an image.")
+    from rembg import remove
+    rgba = image.convert("RGBA")
+    # Cap huge inputs to 1600px so cutout stays fast & crisp
+    max_side = 1600
+    w, h = rgba.size
+    if max(w, h) > max_side:
+        ratio = max_side / max(w, h)
+        rgba = rgba.resize((int(w * ratio), int(h * ratio)), Image.LANCZOS)
+    session = get_rembg_session()
+    return remove(rgba, session=session)
+
+
+with gr.Blocks(title="EdityourPDF — AI Enhancer & BG Remover") as demo:
+    gr.Markdown("# EdityourPDF — Real-ESRGAN + GFPGAN & AI BG Remover\n100% free GPU-powered photo enhancement & studio-grade background removal.")
+    with gr.Tab("AI Enhance & Restore"):
+        with gr.Row():
+            enh_in = gr.Image(type="pil", label="Upload Photo")
+            enh_out = gr.Image(type="pil", label="Enhanced Result")
+        with gr.Row():
+            enh_scale = gr.Dropdown(choices=[2, 4], value=2, label="Upscale Factor")
+            enh_face = gr.Checkbox(value=True, label="Restore Face, Hair & Skin Texture (GFPGAN)")
+        enh_btn = gr.Button("Enhance & Upscale", variant="primary")
+        enh_btn.click(fn=enhance, inputs=[enh_in, enh_scale, enh_face], outputs=enh_out, api_name="enhance")
+    with gr.Tab("AI Background Remover"):
+        with gr.Row():
+            bg_in = gr.Image(type="pil", label="Upload Photo")
+            bg_out = gr.Image(type="pil", image_mode="RGBA", label="Transparent Cutout")
+        bg_btn = gr.Button("Remove Background", variant="primary")
+        bg_btn.click(fn=remove_bg, inputs=[bg_in], outputs=bg_out, api_name="remove_bg")
 
 if __name__ == "__main__":
     demo.launch()

@@ -31,7 +31,7 @@
         docscan:   { bri: 122, con: 185, sat: 0,   sep: 0,  gray: 100, hue: 0 }
     };
 
-    function getTol() { return parseInt(document.getElementById('ie-bg-tol')?.value || '32', 10); }
+    function getTol() { return parseInt(document.getElementById('ie-bg-tol')?.value || '18', 10); }
     function getFeather() { return parseInt(document.getElementById('ie-bg-feather')?.value || '1', 10); }
     function setBgStatus(msg) {
         const el = document.getElementById('ie-bg-status');
@@ -65,10 +65,9 @@
             }
         }
 
-        const tol = tolerance * 1.45;
-        const tolSqLocal = tol * 0.72; // slight local gradient tolerance for smooth studio shadows
+        const tol = tolerance * 1.15;
 
-        // Iterative DFS flood-fill (zero recursion stack overflow on big images!)
+        // Iterative DFS flood-fill — strict seed-color matching only (prevents leaking across faces/clothes!)
         while (stack.length > 0) {
             const sb = stack.pop();
             const sg = stack.pop();
@@ -94,8 +93,7 @@
                 if (n >= 0 && !visited[n]) {
                     const ni = n * 4;
                     const distSeed = colorDist(d[ni], d[ni + 1], d[ni + 2], sr, sg, sb);
-                    const distPrev = colorDist(d[ni], d[ni + 1], d[ni + 2], pr, pg, pb);
-                    if (d[ni + 3] <= 12 || distSeed <= tol || distPrev <= tolSqLocal * 0.38) {
+                    if (d[ni + 3] <= 12 || distSeed <= tol) {
                         visited[n] = 1;
                         stack.push(n, sr, sg, sb);
                     }
@@ -177,7 +175,78 @@
         });
     }
 
-    function runAutoRemoveBg(targetBgColor = 'transparent', customSeeds = null) {
+    async function runAiRemoveBg(targetBgColor = 'transparent') {
+        const api = window.ImgEditAPI;
+        if (!api) return false;
+        const canvas = api.getCanvas();
+        const ctx = api.getCtx();
+        if (!canvas || !ctx) return false;
+
+        const aiEndpoint = (typeof CONFIG !== 'undefined' && CONFIG.AI_ENHANCE_API_URL)
+            ? CONFIG.AI_ENHANCE_API_URL.trim().replace(/\/$/, '')
+            : '';
+        if (!aiEndpoint) return false;
+
+        const btns = [
+            document.getElementById('btn-ie-remove-bg'),
+            document.getElementById('btn-ie-white-bg'),
+            document.getElementById('edit-quick-white-bg')
+        ].filter(Boolean);
+        btns.forEach(b => b.disabled = true);
+        setBgStatus('AI is removing background cleanly (5–20s)...');
+        if (typeof imgShowToast === 'function') imgShowToast('AI BG removal started (5–20s)...', 'info');
+
+        try {
+            const uploadBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+            const { Client } = await import('https://cdn.jsdelivr.net/npm/@gradio/client@latest/dist/index.min.js');
+            const client = await Client.connect(aiEndpoint);
+            const result = await Promise.race([
+                client.predict('/remove_bg', { image: uploadBlob }),
+                new Promise((_, reject) => setTimeout(() => reject(new Error('AI BG timeout (60s)')), 60000))
+            ]);
+
+            const outItem = result && result.data && result.data[0];
+            const outUrl = typeof outItem === 'string' ? outItem : (outItem && outItem.url);
+            if (!outUrl) throw new Error('Empty cutout returned');
+
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            await new Promise((resolve, reject) => {
+                img.onload = resolve;
+                img.onerror = reject;
+                img.src = outUrl;
+            });
+
+            api.saveHistory();
+            const tmp = document.createElement('canvas');
+            tmp.width = canvas.width;
+            tmp.height = canvas.height;
+            const tCtx = tmp.getContext('2d');
+            tCtx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const cutoutData = tCtx.getImageData(0, 0, canvas.width, canvas.height);
+
+            // Store mask + foreground so user can switch White / Blue / Transparent / Red instantly!
+            const mask = new Uint8Array(canvas.width * canvas.height);
+            for (let i = 0; i < mask.length; i++) mask[i] = cutoutData.data[i * 4 + 3];
+            lastFgImageData = cutoutData;
+            lastRemovedMask = mask;
+
+            applyBgColorAndRender(targetBgColor);
+            setBgStatus(targetBgColor === '#ffffff'
+                ? 'Done! Studio AI White BG applied (tap any swatch to change color).'
+                : 'Done! Studio AI BG removed (PNG auto-selected).');
+            if (typeof imgShowToast === 'function') imgShowToast('AI background removal complete!');
+            return true;
+        } catch (err) {
+            console.warn('AI /remove_bg unavailable, falling back to safe local remover:', err);
+            setBgStatus('AI BG server updating/busy — using safe local remover (or use Tap Color).');
+            return false;
+        } finally {
+            btns.forEach(b => b.disabled = false);
+        }
+    }
+
+    async function runAutoRemoveBg(targetBgColor = 'transparent', customSeeds = null) {
         const api = window.ImgEditAPI;
         if (!api) return;
         const canvas = api.getCanvas();
@@ -185,6 +254,12 @@
         if (!canvas || !ctx) {
             if (typeof imgShowToast === 'function') imgShowToast('Please upload an image first.', 'error');
             return;
+        }
+
+        // For automatic full-photo BG removal (not manual wand click), use REAL AI (rembg u2net)!
+        if (!customSeeds) {
+            const ok = await runAiRemoveBg(targetBgColor);
+            if (ok) return;
         }
 
         api.saveHistory();
