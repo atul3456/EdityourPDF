@@ -168,17 +168,37 @@
                 : '';
 
             if (aiEndpoint && srcFile) {
+                setStatus('Preparing optimized image for AI server...');
+                if (progBar) progBar.style.width = '20%';
+
+                // Pre-scale huge phone photos to max 1600px JPEG before upload (matches server cap, 20x faster upload!)
+                const ow = srcImg.naturalWidth || srcImg.width;
+                const oh = srcImg.naturalHeight || srcImg.height;
+                const maxUpload = 1600;
+                let uploadBlob = srcFile;
+                if (Math.max(ow, oh) > maxUpload || srcFile.size > 1.5 * 1024 * 1024) {
+                    const r = Math.min(1, maxUpload / Math.max(ow, oh));
+                    const upCanvas = document.createElement('canvas');
+                    upCanvas.width = Math.round(ow * r);
+                    upCanvas.height = Math.round(oh * r);
+                    const uCtx = upCanvas.getContext('2d');
+                    uCtx.imageSmoothingEnabled = true;
+                    uCtx.imageSmoothingQuality = 'high';
+                    uCtx.drawImage(srcImg, 0, 0, upCanvas.width, upCanvas.height);
+                    uploadBlob = await new Promise((resolve) => upCanvas.toBlob(resolve, 'image/jpeg', 0.92));
+                }
+
                 setStatus('Connecting to Real-ESRGAN + GFPGAN AI server (restoring hair & skin texture)...');
-                if (progBar) progBar.style.width = '30%';
+                if (progBar) progBar.style.width = '35%';
 
                 // Official Gradio Client works directly with ANY free Hugging Face Gradio Space!
                 const { Client } = await import('https://cdn.jsdelivr.net/npm/@gradio/client@latest/dist/index.min.js');
                 const client = await Client.connect(aiEndpoint);
-                if (progBar) progBar.style.width = '50%';
-                setStatus('AI is restoring face, hair & skin texture (may take 15–45s on free CPU)...');
+                if (progBar) progBar.style.width = '55%';
+                setStatus('AI is restoring face, hair & skin texture (first run takes ~30–60s)...');
 
                 const result = await client.predict('/enhance', {
-                    image: srcFile,
+                    image: uploadBlob,
                     scale: scale === 1 ? 2 : scale,
                     face_enhance: true
                 });
