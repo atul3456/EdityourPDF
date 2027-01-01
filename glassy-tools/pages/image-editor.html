@@ -74,7 +74,7 @@
     <!-- Markdown Parser -->
     <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script defer src="../js/config.js"></script>
-    <link rel="stylesheet" href="../css/style.css?v=28">
+    <link rel="stylesheet" href="../css/style.css?v=29">
     <link rel="icon" type="image/png" sizes="48x48" href="../assets/images/favicon-48.png">
     <link rel="icon" type="image/png" sizes="96x96" href="../assets/images/favicon-96.png">
     <link rel="icon" type="image/png" sizes="192x192" href="../assets/images/favicon-192.png">
@@ -1016,16 +1016,19 @@
                         </div>
                         <p id="ai-up-status" style="color:#e2e8f0;font-size:0.84rem;margin-top:8px;text-align:center;"></p>
                     </div>
-                    <div id="ai-up-result" class="hidden glass-panel" style="width:100%;padding:18px;margin-top:14px;">
-                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;text-align:center;">
-                            <div>
-                                <p style="color:#a5b4fc;font-size:0.82rem;margin-bottom:6px;">Before</p>
-                                <img id="ai-up-before" style="max-width:100%;border-radius:8px;background:#fff;" alt="Before">
+                    <div id="ai-up-result" class="hidden glass-panel" style="width:100%;padding:16px;margin-top:14px;">
+                        <p style="color:#a5b4fc;font-size:0.82rem;margin-bottom:8px;text-align:center;">Drag slider left / right to compare</p>
+                        <div class="ba-compare" id="ai-up-compare">
+                            <img id="ai-up-before" class="ba-img" alt="Before">
+                            <div id="ai-up-after-layer" class="ba-after-layer">
+                                <img id="ai-up-after" class="ba-img" alt="After">
                             </div>
-                            <div>
-                                <p style="color:#6ee7b7;font-size:0.82rem;margin-bottom:6px;">After (AI Enhanced)</p>
-                                <img id="ai-up-after" style="max-width:100%;border-radius:8px;background:#fff;" alt="After">
+                            <span class="ba-label ba-label-left">Before</span>
+                            <span class="ba-label ba-label-right">After</span>
+                            <div id="ai-up-divider" class="ba-divider">
+                                <span class="ba-handle"><i class="fa-solid fa-left-right"></i></span>
                             </div>
+                            <input type="range" id="ai-up-compare-range" class="ba-range" min="0" max="100" value="50" aria-label="Before and After slider">
                         </div>
                         <button type="button" id="btn-download-ai-up" class="glass-btn primary" style="width:100%;margin-top:14px;">
                             <i class="fa-solid fa-download"></i> Download Enhanced PNG
@@ -1055,7 +1058,7 @@
     <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
     <script src="../js/image-tools.js?v=4"></script>
     <script src="../js/extra-image-tools.js?v=1"></script>
-    <script src="../js/ai-upscaler.js?v=4"></script>
+    <script src="../js/ai-upscaler.js?v=5"></script>
     <script>
         document.getElementById('img-tool-search')?.addEventListener('input', (e) => {
             const q = e.target.value.trim().toLowerCase();

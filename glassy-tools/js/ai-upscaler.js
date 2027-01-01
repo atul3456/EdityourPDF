@@ -27,16 +27,16 @@
     }
 
     // Progressive multi-step upscale (much sharper than single-step drawImage)
-    function progressiveUpscale(img, targetW, targetH) {
-        let curW = img.naturalWidth;
-        let curH = img.naturalHeight;
+    function progressiveUpscale(source, targetW, targetH) {
+        let curW = source.naturalWidth || source.width;
+        let curH = source.naturalHeight || source.height;
         let cur = document.createElement('canvas');
         cur.width = curW;
         cur.height = curH;
         const cCtx = cur.getContext('2d');
         cCtx.imageSmoothingEnabled = true;
         cCtx.imageSmoothingQuality = 'high';
-        cCtx.drawImage(img, 0, 0, curW, curH);
+        cCtx.drawImage(source, 0, 0, curW, curH);
 
         while (curW * 1.5 < targetW) {
             const nextW = Math.round(curW * 1.5);
@@ -164,8 +164,10 @@
         try {
             // Safe dimension cap so even huge phone photos never crash memory
             const MAX_OUT = 3840;
-            let tw = srcImg.naturalWidth * scale;
-            let th = srcImg.naturalHeight * scale;
+            const origW = srcImg.naturalWidth || srcImg.width;
+            const origH = srcImg.naturalHeight || srcImg.height;
+            let tw = origW * scale;
+            let th = origH * scale;
             if (Math.max(tw, th) > MAX_OUT) {
                 const ratio = MAX_OUT / Math.max(tw, th);
                 tw = Math.round(tw * ratio);
@@ -191,13 +193,19 @@
             resultDataUrl = outCanvas.toDataURL('image/png');
             if (progBar) progBar.style.width = '100%';
 
+            // Use data URL from in-memory canvas so Before NEVER breaks (blob URL was revoked!)
+            const beforeDataUrl = srcImg.toDataURL('image/jpeg', 0.92);
             const beforeImg = document.getElementById('ai-up-before');
             const afterImg = document.getElementById('ai-up-after');
-            if (beforeImg) beforeImg.src = srcImg.src;
+            if (beforeImg) beforeImg.src = beforeDataUrl;
             if (afterImg) afterImg.src = resultDataUrl;
 
+            // Reset split slider to 50%
+            const slider = document.getElementById('ai-up-compare-range');
+            if (slider) { slider.value = 50; updateCompareSplit(50); }
+
             document.getElementById('ai-up-result')?.classList.remove('hidden');
-            setStatus(`Done! ${srcImg.naturalWidth}×${srcImg.naturalHeight} → ${tw}×${th}px (100% local, zero upload).`);
+            setStatus(`Done! ${origW}×${origH} → ${tw}×${th}px (100% local, zero upload).`);
             if (typeof imgShowToast === 'function') imgShowToast(`Enhanced to ${tw}×${th}px!`);
         } catch (err) {
             console.error(err);
@@ -209,8 +217,17 @@
         }
     }
 
+    function updateCompareSplit(val) {
+        const pct = Math.max(0, Math.min(100, parseFloat(val) || 50));
+        const afterLayer = document.getElementById('ai-up-after-layer');
+        const line = document.getElementById('ai-up-divider');
+        if (afterLayer) afterLayer.style.clipPath = `inset(0 0 0 ${pct}%)`;
+        if (line) line.style.left = `${pct}%`;
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('img-card-ai-upscale')?.addEventListener('click', () => openSection('img-ai-upscale-section'));
+        document.getElementById('ai-up-compare-range')?.addEventListener('input', (e) => updateCompareSplit(e.target.value));
 
         const sharpEl = document.getElementById('ai-up-sharp');
         sharpEl?.addEventListener('input', () => {
@@ -226,11 +243,11 @@
                 return;
             }
             srcFile = file;
-            const { img } = await imgFileToCanvas(file);
-            srcImg = img;
+            const { canvas } = await imgFileToCanvas(file);
+            srcImg = canvas;
             resultDataUrl = null;
             document.getElementById('ai-up-orig-info').textContent =
-                `Selected: ${file.name} (${img.naturalWidth}×${img.naturalHeight}px — ${formatBytes(file.size)})`;
+                `Selected: ${file.name} (${canvas.width}×${canvas.height}px — ${formatBytes(file.size)})`;
             document.getElementById('ai-up-workspace')?.classList.remove('hidden');
             document.getElementById('ai-up-result')?.classList.add('hidden');
             setStatus('Ready — pick scale & click "Enhance & Upscale".');
