@@ -30,6 +30,7 @@ node_modules/
 uploads/
 
 # Logs & OS / Editor files
+.firebase/
 *.log
 .DS_Store
 Thumbs.db
