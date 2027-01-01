@@ -356,11 +356,42 @@ function setupImgDropZone(zoneId, inputId, cb, acceptMultiple = false) {
     let startBox = null;
 
     let historyStack = [];
+    let redoStack = [];
+    let origDisplayW = 0, origDisplayH = 0;
 
     function saveHistory() {
-        historyStack.push(editCtx.getImageData(0, 0, editCanvas.width, editCanvas.height));
+        if (!editCanvas || !editCtx) return;
+        historyStack.push({
+            w: editCanvas.width,
+            h: editCanvas.height,
+            data: editCtx.getImageData(0, 0, editCanvas.width, editCanvas.height)
+        });
         if (historyStack.length > 30) historyStack.shift();
+        redoStack = [];
     }
+
+    function restoreSnapshot(snap) {
+        if (!snap || !editCanvas || !editCtx) return;
+        editCanvas.width = snap.w;
+        editCanvas.height = snap.h;
+        editCtx.putImageData(snap.data, 0, 0);
+        editCanvas.style.width = '';
+        editCanvas.style.height = '';
+        if (editMode === 'crop') initCropBox();
+    }
+
+    // Expose clean bridge for image-edit-pro.js (BG Remove, Auto White BG, Presets)
+    window.ImgEditAPI = {
+        getCanvas: () => editCanvas,
+        getCtx: () => editCtx,
+        saveHistory,
+        getMode: () => editMode,
+        setMode: (m) => document.getElementById(`edit-mode-${m}`)?.click(),
+        setFormat: (mime) => {
+            const sel = document.getElementById('edit-download-format');
+            if (sel) sel.value = mime;
+        }
+    };
 
     function getPos(e, canvas) {
         const rect = canvas.getBoundingClientRect();
@@ -389,7 +420,13 @@ function setupImgDropZone(zoneId, inputId, cb, acceptMultiple = false) {
         editCanvas._origCanvas = canvas;
         editCtx = editCanvas.getContext('2d');
         editCtx.drawImage(img, 0, 0, editCanvas.width, editCanvas.height);
+        editCanvas.style.width = '';
+        editCanvas.style.height = '';
+        editCanvas.classList.remove('ie-checkerboard');
+        origDisplayW = editCanvas.width;
+        origDisplayH = editCanvas.height;
         historyStack = [];
+        redoStack = [];
         saveHistory();
         document.getElementById('img-edit-workspace').classList.remove('hidden');
 
@@ -807,7 +844,7 @@ function setupImgDropZone(zoneId, inputId, cb, acceptMultiple = false) {
     });
 
     // Mode buttons
-    ['draw', 'text', 'crop', 'none'].forEach(mode => {
+    ['draw', 'text', 'crop', 'bg', 'filters', 'none'].forEach(mode => {
         document.getElementById(`edit-mode-${mode}`)?.addEventListener('click', () => {
             editMode = mode;
             document.querySelectorAll('.edit-mode-btn').forEach(b => b.classList.remove('active-mode'));
@@ -817,14 +854,32 @@ function setupImgDropZone(zoneId, inputId, cb, acceptMultiple = false) {
             document.getElementById('edit-draw-options')?.classList.toggle('hidden', mode !== 'draw');
             document.getElementById('edit-text-options')?.classList.toggle('hidden', mode !== 'text');
             document.getElementById('edit-crop-options')?.classList.toggle('hidden', mode !== 'crop');
+            document.getElementById('edit-bg-options')?.classList.toggle('hidden', mode !== 'bg');
+            document.getElementById('edit-filters-options')?.classList.toggle('hidden', mode !== 'filters');
 
             if (mode === 'crop') {
                 initCropBox();
             } else {
                 cropContainer?.classList.add('hidden');
             }
-            editCanvas.style.cursor = mode === 'draw' ? 'crosshair' : mode === 'crop' ? 'crosshair' : 'default';
+            if (editCanvas) {
+                editCanvas.style.cursor = mode === 'draw' ? 'crosshair' : mode === 'crop' ? 'crosshair' : mode === 'text' ? 'text' : 'default';
+            }
         });
+    });
+
+    // Live Draw/Text readouts
+    document.getElementById('edit-draw-size')?.addEventListener('input', (e) => {
+        const el = document.getElementById('edit-draw-size-val');
+        if (el) el.textContent = e.target.value + 'px';
+    });
+    document.getElementById('edit-draw-alpha')?.addEventListener('input', (e) => {
+        const el = document.getElementById('edit-draw-alpha-val');
+        if (el) el.textContent = e.target.value + '%';
+    });
+    document.getElementById('edit-text-size-pick')?.addEventListener('input', (e) => {
+        const el = document.getElementById('edit-text-size-val');
+        if (el) el.textContent = e.target.value + 'px';
     });
 
     // Rotate buttons
@@ -835,19 +890,35 @@ function setupImgDropZone(zoneId, inputId, cb, acceptMultiple = false) {
 
     document.getElementById('edit-undo')?.addEventListener('click', () => {
         if (historyStack.length > 1) {
-            historyStack.pop();
-            editCtx.putImageData(historyStack[historyStack.length - 1], 0, 0);
+            redoStack.push(historyStack.pop());
+            restoreSnapshot(historyStack[historyStack.length - 1]);
+        }
+    });
+    document.getElementById('edit-redo')?.addEventListener('click', () => {
+        if (redoStack.length > 0) {
+            const snap = redoStack.pop();
+            historyStack.push(snap);
+            restoreSnapshot(snap);
         }
     });
     document.getElementById('edit-reset')?.addEventListener('click', () => {
+        if (!editCanvas || !editOrig) return;
+        editCanvas.width = origDisplayW || editCanvas.width;
+        editCanvas.height = origDisplayH || editCanvas.height;
+        editCanvas.style.width = '';
+        editCanvas.style.height = '';
+        editCanvas.classList.remove('ie-checkerboard');
+        editCtx.clearRect(0, 0, editCanvas.width, editCanvas.height);
         editCtx.drawImage(editOrig, 0, 0, editCanvas.width, editCanvas.height);
         historyStack = [];
+        redoStack = [];
         saveHistory();
+        window.dispatchEvent(new CustomEvent('ie-canvas-reset'));
     });
 
     // Draw events (mouse + touch)
     function onStart(e) {
-        if (editMode === 'none') return;
+        if (editMode !== 'draw' && editMode !== 'text') return;
         e.preventDefault();
         const pos = getPos(e, editCanvas);
         if (editMode === 'draw') {
@@ -855,13 +926,23 @@ function setupImgDropZone(zoneId, inputId, cb, acceptMultiple = false) {
             saveHistory();
             lastX = pos.x; lastY = pos.y;
         } else if (editMode === 'text') {
-            const txt = document.getElementById('edit-text-content')?.value || 'Hello';
+            const txt = (document.getElementById('edit-text-content')?.value || '').trim() || 'Sample Text';
             const size = document.getElementById('edit-text-size-pick')?.value || '32';
             const color = document.getElementById('edit-text-color-pick')?.value || '#ffffff';
+            const font = document.getElementById('edit-text-font')?.value || 'Outfit, sans-serif';
+            const useShadow = document.getElementById('edit-text-shadow')?.checked ?? true;
             saveHistory();
-            editCtx.font = `bold ${size}px Outfit, sans-serif`;
+            editCtx.save();
+            editCtx.font = `bold ${size}px ${font}`;
             editCtx.fillStyle = color;
+            if (useShadow) {
+                editCtx.shadowColor = 'rgba(0,0,0,0.65)';
+                editCtx.shadowBlur = 6;
+                editCtx.shadowOffsetX = 2;
+                editCtx.shadowOffsetY = 2;
+            }
             editCtx.fillText(txt, pos.x, pos.y);
+            editCtx.restore();
         }
     }
 
@@ -869,13 +950,20 @@ function setupImgDropZone(zoneId, inputId, cb, acceptMultiple = false) {
         if (!isDrawing || editMode !== 'draw') return;
         e.preventDefault();
         const pos = getPos(e, editCanvas);
+        const isEraser = document.getElementById('edit-draw-eraser')?.checked;
+        const alpha = parseInt(document.getElementById('edit-draw-alpha')?.value || '100', 10) / 100;
+        editCtx.save();
+        editCtx.globalCompositeOperation = isEraser ? 'destination-out' : 'source-over';
+        editCtx.globalAlpha = isEraser ? 1 : alpha;
         editCtx.beginPath();
         editCtx.moveTo(lastX, lastY);
         editCtx.lineTo(pos.x, pos.y);
         editCtx.strokeStyle = document.getElementById('edit-draw-color')?.value || '#ff0076';
-        editCtx.lineWidth = parseInt(document.getElementById('edit-draw-size')?.value || '4');
+        editCtx.lineWidth = parseInt(document.getElementById('edit-draw-size')?.value || '4', 10);
         editCtx.lineCap = 'round';
+        editCtx.lineJoin = 'round';
         editCtx.stroke();
+        editCtx.restore();
         lastX = pos.x; lastY = pos.y;
     }
 
@@ -892,9 +980,11 @@ function setupImgDropZone(zoneId, inputId, cb, acceptMultiple = false) {
 
     document.getElementById('btn-download-edit')?.addEventListener('click', async () => {
         if (!editCanvas) return;
-        const blob = await canvasToBlob(editCanvas, 'image/jpeg', 0.95);
-        downloadBlob(blob, 'edited_image.jpg');
-        imgShowToast('Image downloaded!');
+        const mime = document.getElementById('edit-download-format')?.value || 'image/jpeg';
+        const ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
+        const blob = await canvasToBlob(editCanvas, mime, 0.95);
+        downloadBlob(blob, `edited_image.${ext}`);
+        imgShowToast(`Downloaded as ${ext.toUpperCase()}!`);
     });
 
     function rotateCanvas(canvas, ctx, deg, origImg) {

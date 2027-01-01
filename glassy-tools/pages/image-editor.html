@@ -74,7 +74,7 @@
     <!-- Markdown Parser -->
     <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script defer src="../js/config.js"></script>
-    <link rel="stylesheet" href="../css/style.css?v=30">
+    <link rel="stylesheet" href="../css/style.css?v=31">
     <link rel="icon" type="image/png" sizes="48x48" href="../assets/images/favicon-48.png">
     <link rel="icon" type="image/png" sizes="96x96" href="../assets/images/favicon-96.png">
     <link rel="icon" type="image/png" sizes="192x192" href="../assets/images/favicon-192.png">
@@ -397,14 +397,20 @@
                     <div id="img-edit-workspace" class="hidden" style="width:100%;">
                         <!-- Mode toolbar -->
                         <div class="img-edit-toolbar">
-                            <button class="edit-mode-btn glass-btn secondary small" id="edit-mode-none"
+                            <button class="edit-mode-btn glass-btn secondary small active-mode" id="edit-mode-none"
                                 title="Select"><i class="fa-solid fa-arrow-pointer"></i></button>
+                            <button class="edit-mode-btn glass-btn secondary small" id="edit-mode-bg"
+                                title="Remove Background / Auto White BG"><i class="fa-solid fa-wand-magic-sparkles"></i> BG</button>
+                            <button class="edit-mode-btn glass-btn secondary small" id="edit-mode-filters"
+                                title="Filters & Presets"><i class="fa-solid fa-sliders"></i> Presets</button>
                             <button class="edit-mode-btn glass-btn secondary small" id="edit-mode-draw" title="Draw"><i
                                     class="fa-solid fa-pen"></i> Draw</button>
                             <button class="edit-mode-btn glass-btn secondary small" id="edit-mode-text"
                                 title="Add Text"><i class="fa-solid fa-font"></i> Text</button>
                             <button class="edit-mode-btn glass-btn secondary small" id="edit-mode-crop" title="Crop"><i
                                     class="fa-solid fa-crop-simple"></i> Crop</button>
+                            <button class="glass-btn secondary small" id="edit-quick-white-bg"
+                                title="One-click Auto White Background (Passport/Studio)"><i class="fa-solid fa-id-badge"></i> White BG</button>
                             <button class="glass-btn secondary small" id="edit-rotate-cw" title="Rotate CW"><i
                                     class="fa-solid fa-rotate-right"></i></button>
                             <button class="glass-btn secondary small" id="edit-rotate-ccw" title="Rotate CCW"><i
@@ -415,26 +421,106 @@
                                     class="fa-solid fa-arrows-up-down"></i></button>
                             <button class="glass-btn secondary small" id="edit-undo" title="Undo"><i
                                     class="fa-solid fa-undo"></i></button>
+                            <button class="glass-btn secondary small" id="edit-redo" title="Redo"><i
+                                    class="fa-solid fa-redo"></i></button>
                             <button class="glass-btn secondary small" id="edit-reset" title="Reset"><i
                                     class="fa-solid fa-trash-restore"></i> Reset</button>
                         </div>
+                        <!-- BG Remove & Auto White BG options -->
+                        <div id="edit-bg-options" class="hidden ie-subpanel">
+                            <div class="ie-row" style="margin-bottom:8px;">
+                                <button type="button" class="glass-btn primary small" id="btn-ie-remove-bg">
+                                    <i class="fa-solid fa-scissors"></i> Auto Remove BG
+                                </button>
+                                <button type="button" class="glass-btn secondary small" id="btn-ie-white-bg">
+                                    <i class="fa-solid fa-square" style="color:#fff;"></i> Auto White BG
+                                </button>
+                                <button type="button" class="glass-btn secondary small" id="btn-ie-wand-pick">
+                                    <i class="fa-solid fa-eye-dropper"></i> Tap Color to Remove
+                                </button>
+                            </div>
+                            <div class="ie-row" style="margin-bottom:10px;">
+                                <label class="ie-label">Tolerance: <strong id="ie-bg-tol-val">32</strong>
+                                    <input type="range" id="ie-bg-tol" min="8" max="90" value="32" style="width:110px;">
+                                </label>
+                                <label class="ie-label">Edge Feather: <strong id="ie-bg-feather-val">1</strong>px
+                                    <input type="range" id="ie-bg-feather" min="0" max="4" value="1" style="width:90px;">
+                                </label>
+                                <span id="ie-bg-status" style="color:#a5b4fc;font-size:0.78rem;"></span>
+                            </div>
+                            <div class="ie-row">
+                                <span class="ie-label" style="font-weight:600;">BG Color:</span>
+                                <button type="button" class="ie-swatch ie-swatch-transparent active" data-bg="transparent" title="Transparent PNG"></button>
+                                <button type="button" class="ie-swatch" data-bg="#ffffff" style="background:#ffffff;" title="Pure White (Passport/ID)"></button>
+                                <button type="button" class="ie-swatch" data-bg="#2b6cb0" style="background:#2b6cb0;" title="Passport Blue"></button>
+                                <button type="button" class="ie-swatch" data-bg="#bae6fd" style="background:#bae6fd;" title="Sky Blue"></button>
+                                <button type="button" class="ie-swatch" data-bg="#e2e8f0" style="background:#e2e8f0;" title="Studio Light Gray"></button>
+                                <button type="button" class="ie-swatch" data-bg="#dc2626" style="background:#dc2626;" title="Passport Red"></button>
+                                <button type="button" class="ie-swatch" data-bg="#0f172a" style="background:#0f172a;" title="Dark Studio"></button>
+                                <input type="color" id="ie-bg-custom-color" value="#ffffff" title="Custom BG Color" style="width:28px;height:28px;border:none;background:none;cursor:pointer;">
+                            </div>
+                        </div>
+                        <!-- Filter & Photo Presets options -->
+                        <div id="edit-filters-options" class="hidden ie-subpanel">
+                            <div class="ie-preset-grid" style="margin-bottom:10px;">
+                                <button type="button" class="chip-action-btn ie-preset-btn active" data-preset="original">Original</button>
+                                <button type="button" class="chip-action-btn ie-preset-btn" data-preset="studio">✨ Studio Auto</button>
+                                <button type="button" class="chip-action-btn ie-preset-btn" data-preset="vivid">🔥 Vivid Pop</button>
+                                <button type="button" class="chip-action-btn ie-preset-btn" data-preset="portrait">🌟 Bright Portrait</button>
+                                <button type="button" class="chip-action-btn ie-preset-btn" data-preset="warm">☀️ Warm Glow</button>
+                                <button type="button" class="chip-action-btn ie-preset-btn" data-preset="cool">❄️ Cool Tone</button>
+                                <button type="button" class="chip-action-btn ie-preset-btn" data-preset="vintage">📷 Vintage</button>
+                                <button type="button" class="chip-action-btn ie-preset-btn" data-preset="cinematic">🎬 Cinematic</button>
+                                <button type="button" class="chip-action-btn ie-preset-btn" data-preset="bw">🖤 B&amp;W Classic</button>
+                                <button type="button" class="chip-action-btn ie-preset-btn" data-preset="docscan">📄 Doc Scan</button>
+                            </div>
+                            <div class="ie-row">
+                                <label class="ie-label">Bright: <strong id="ie-f-bri-val">100%</strong>
+                                    <input type="range" id="ie-f-bri" min="40" max="180" value="100" style="width:85px;">
+                                </label>
+                                <label class="ie-label">Contrast: <strong id="ie-f-con-val">100%</strong>
+                                    <input type="range" id="ie-f-con" min="40" max="200" value="100" style="width:85px;">
+                                </label>
+                                <label class="ie-label">Color: <strong id="ie-f-sat-val">100%</strong>
+                                    <input type="range" id="ie-f-sat" min="0" max="200" value="100" style="width:85px;">
+                                </label>
+                                <button type="button" class="glass-btn primary small" id="btn-ie-apply-filter">
+                                    <i class="fa-solid fa-check"></i> Apply
+                                </button>
+                                <button type="button" class="glass-btn secondary small" id="btn-ie-reset-filter">
+                                    Reset
+                                </button>
+                            </div>
+                        </div>
                         <!-- Draw options -->
-                        <div id="edit-draw-options" class="hidden"
-                            style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;">
-                            <label style="color:#a5b4fc;font-size:0.85rem;">Color:</label>
+                        <div id="edit-draw-options" class="hidden ie-subpanel"
+                            style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                            <label class="ie-label">Color:</label>
                             <input type="color" id="edit-draw-color" value="#ff0076">
-                            <label style="color:#a5b4fc;font-size:0.85rem;">Size:</label>
-                            <input type="range" id="edit-draw-size" min="1" max="40" value="4" style="width:100px;">
+                            <label class="ie-label">Size: <strong id="edit-draw-size-val">4px</strong></label>
+                            <input type="range" id="edit-draw-size" min="1" max="50" value="4" style="width:95px;">
+                            <label class="ie-label">Opacity: <strong id="edit-draw-alpha-val">100%</strong></label>
+                            <input type="range" id="edit-draw-alpha" min="15" max="100" value="100" style="width:80px;">
+                            <label class="ie-label" style="cursor:pointer;">
+                                <input type="checkbox" id="edit-draw-eraser"> Eraser
+                            </label>
                         </div>
                         <!-- Text options -->
-                        <div id="edit-text-options" class="hidden"
-                            style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;">
-                            <input type="text" id="edit-text-content" placeholder="Your text..." class="glass-input"
-                                style="flex:1;min-width:120px;">
+                        <div id="edit-text-options" class="hidden ie-subpanel"
+                            style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                            <input type="text" id="edit-text-content" placeholder="Type text, then tap image..." class="glass-input"
+                                style="flex:1;min-width:140px;">
+                            <select id="edit-text-font" class="glass-input" style="padding:5px 8px;font-size:0.82rem;">
+                                <option value="Outfit, sans-serif">Outfit</option>
+                                <option value="Arial, sans-serif">Arial</option>
+                                <option value="Georgia, serif">Georgia</option>
+                                <option value="Courier New, monospace">Mono</option>
+                            </select>
                             <input type="color" id="edit-text-color-pick" value="#ffffff">
                             <input type="range" id="edit-text-size-pick" min="12" max="120" value="32"
                                 style="width:80px;">
-                            <span id="edit-text-size-val" style="color:#a5b4fc;font-size:0.85rem;">32px</span>
+                            <span id="edit-text-size-val" style="color:#a5b4fc;font-size:0.82rem;">32px</span>
+                            <label class="ie-label" style="cursor:pointer;"><input type="checkbox" id="edit-text-shadow" checked> Shadow</label>
                         </div>
                         <!-- Crop options -->
                         <div id="edit-crop-options" class="hidden" style="padding:10px 0;">
@@ -456,6 +542,8 @@
                                     3:4</button>
                                 <button class="glass-btn secondary small crop-ratio-btn" data-ratio="4:5">📸
                                     4:5</button>
+                                <button class="glass-btn secondary small crop-ratio-btn" data-ratio="0.7778:1">🪪
+                                    Passport</button>
                                 <button class="glass-btn secondary small crop-ratio-btn" data-ratio="1.414:1">📄
                                     A4</button>
                                 <button class="glass-btn secondary small crop-ratio-btn" data-ratio="2:1">🎞️
@@ -541,7 +629,12 @@
                                 </div>
                             </div>
                         </div>
-                        <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
+                        <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;align-items:center;">
+                            <select id="edit-download-format" class="glass-input" style="padding:10px 12px;font-size:0.88rem;min-width:125px;">
+                                <option value="image/png">PNG (HQ / Transparent)</option>
+                                <option value="image/jpeg" selected>JPG (Small)</option>
+                                <option value="image/webp">WebP (Modern)</option>
+                            </select>
                             <button id="btn-download-edit" class="glass-btn primary" style="flex:1;"><i
                                     class="fa-solid fa-download"></i> Download</button>
                         </div>
@@ -1057,7 +1150,8 @@
     <!-- Scripts -->
     <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
     <script src="../js/config.js?v=2"></script>
-    <script src="../js/image-tools.js?v=4"></script>
+    <script src="../js/image-tools.js?v=5"></script>
+    <script src="../js/image-edit-pro.js?v=1"></script>
     <script src="../js/extra-image-tools.js?v=1"></script>
     <script src="../js/ai-upscaler.js?v=10"></script>
     <script>
