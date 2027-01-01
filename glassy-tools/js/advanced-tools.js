@@ -176,7 +176,9 @@ async function processSecurity() {
                 const bytes = await pdfDoc.save();
                 showSuccess(new Blob([bytes], { type: 'application/pdf' }), 'protected_' + secFile.name);
             } else if (secMode === 'permissions') {
-                const ownerPwd = 'owner' + Math.floor(Math.random() * 10000);
+                const randArr = new Uint32Array(2);
+                crypto.getRandomValues(randArr);
+                const ownerPwd = 'owner_' + randArr[0].toString(36) + randArr[1].toString(36);
                 pdfDoc.encrypt({ userPassword: '', ownerPassword: ownerPwd, permissions: [] });
                 const bytes = await pdfDoc.save();
                 showSuccess(new Blob([bytes], { type: 'application/pdf' }), 'restricted_' + secFile.name);
@@ -241,7 +243,12 @@ function handleCompFile(file) {
     const sizeStr = formatFileSize(file.size);
     const fileInfo = document.getElementById('comp-file-info');
     if (fileInfo) {
-        fileInfo.innerHTML = `<i class="fa-solid fa-file-pdf"></i> ${file.name} <span class="file-size-badge">${sizeStr}</span>`;
+        fileInfo.textContent = '';
+        const icon = document.createElement('i'); icon.className = 'fa-solid fa-file-pdf';
+        const badge = document.createElement('span'); badge.className = 'file-size-badge'; badge.textContent = sizeStr;
+        fileInfo.appendChild(icon);
+        fileInfo.appendChild(document.createTextNode(' ' + file.name + ' '));
+        fileInfo.appendChild(badge);
         fileInfo.style.display = 'block';
     }
     document.getElementById('compress-drop-zone').classList.add('hidden');
@@ -391,15 +398,26 @@ async function processCompress() {
                 ? `<div class="stat-row stat-good"><span>✔ Target:</span> <strong>${formatFileSize(targetBytes)} — achieved!</strong></div>`
                 : '');
 
-        const sizeInfo = `
-            <div class="compress-stats">
-                ${targetNote}
-                <div class="stat-row"><span>Original:</span> <strong>${formatFileSize(originalSize)}</strong></div>
-                <div class="stat-row ${reduction > 0 ? 'stat-good' : 'stat-bad'}"><span>Compressed:</span> <strong>${formatFileSize(outputSize)}</strong></div>
-                <div class="stat-row ${reduction > 0 ? 'stat-good' : 'stat-bad'}">
-                    <span>Reduction:</span> <strong>${reduction > 0 ? reduction + '% smaller' : 'No reduction achieved'}</strong>
-                </div>
-            </div>`;
+        const sizeInfo = document.createElement('div');
+        sizeInfo.className = 'compress-stats';
+        if (targetNote) {
+            const noteEl = document.createElement('div');
+            noteEl.textContent = String(targetNote).replace(/<[^>]*>/g, '').trim();
+            noteEl.style.marginBottom = '6px';
+            sizeInfo.appendChild(noteEl);
+        }
+        [
+            ['Original:', formatFileSize(originalSize), ''],
+            ['Compressed:', formatFileSize(outputSize), reduction > 0 ? 'stat-good' : 'stat-bad'],
+            ['Reduction:', reduction > 0 ? reduction + '% smaller' : 'No reduction achieved', reduction > 0 ? 'stat-good' : 'stat-bad']
+        ].forEach(([lbl, val, cls]) => {
+            const row = document.createElement('div');
+            row.className = 'stat-row' + (cls ? ' ' + cls : '');
+            const sp = document.createElement('span'); sp.textContent = lbl;
+            const st = document.createElement('strong'); st.textContent = val;
+            row.appendChild(sp); row.appendChild(document.createTextNode(' ')); row.appendChild(st);
+            sizeInfo.appendChild(row);
+        });
 
         const blob = new Blob([pdfBytes], { type: 'application/pdf' });
         showSuccess(blob, 'compressed_' + compFile.name, sizeInfo);
@@ -1303,20 +1321,27 @@ async function handleMetadata(file) {
         };
 
         const display = document.getElementById('metadata-display');
-        display.innerHTML = `
-            <div class="metadata-grid">
-                <span class="meta-label">File Name</span><span class="meta-value">${file.name}</span>
-                <span class="meta-label">File Size</span><span class="meta-value">${sizeStr}</span>
-                <span class="meta-label">Pages</span><span class="meta-value">${pageCount}</span>
-                <span class="meta-label">Title</span><span class="meta-value">${title}</span>
-                <span class="meta-label">Author</span><span class="meta-value">${author}</span>
-                <span class="meta-label">Subject</span><span class="meta-value">${subject}</span>
-                <span class="meta-label">Creator</span><span class="meta-value">${creator}</span>
-                <span class="meta-label">Producer</span><span class="meta-value">${producer}</span>
-                <span class="meta-label">Created</span><span class="meta-value">${formatDate(creationDate)}</span>
-                <span class="meta-label">Modified</span><span class="meta-value">${formatDate(modDate)}</span>
-            </div>
-        `;
+        display.textContent = '';
+        const grid = document.createElement('div');
+        grid.className = 'metadata-grid';
+        const metaRows = [
+            ['File Name', file.name],
+            ['File Size', sizeStr],
+            ['Pages', String(pageCount)],
+            ['Title', title],
+            ['Author', author],
+            ['Subject', subject],
+            ['Creator', creator],
+            ['Producer', producer],
+            ['Created', formatDate(creationDate)],
+            ['Modified', formatDate(modDate)]
+        ];
+        metaRows.forEach(([k, v]) => {
+            const lk = document.createElement('span'); lk.className = 'meta-label'; lk.textContent = k;
+            const lv = document.createElement('span'); lv.className = 'meta-value'; lv.textContent = String(v ?? 'N/A');
+            grid.appendChild(lk); grid.appendChild(lv);
+        });
+        display.appendChild(grid);
         display.classList.remove('hidden');
         document.getElementById('metadata-drop-zone').classList.add('hidden');
         hideProgress();
@@ -2309,7 +2334,13 @@ function handleSummarizeFile(file) {
 
     const fileInfo = document.getElementById('summarize-file-info');
     if (fileInfo) {
-        fileInfo.innerHTML = `<i class="fa-solid fa-file-pdf" style="color:#a78bfa;"></i> <strong>${file.name}</strong> &mdash; ${formatFileSize(file.size)}`;
+        fileInfo.textContent = '';
+        const icon = document.createElement('i'); icon.className = 'fa-solid fa-file-pdf'; icon.style.color = '#a78bfa';
+        const nameEl = document.createElement('strong'); nameEl.textContent = file.name;
+        fileInfo.appendChild(icon);
+        fileInfo.appendChild(document.createTextNode(' '));
+        fileInfo.appendChild(nameEl);
+        fileInfo.appendChild(document.createTextNode(' — ' + formatFileSize(file.size)));
         fileInfo.style.display = 'block';
     }
 

@@ -118,10 +118,19 @@
                     outPage.drawImage(embedded, { x: 0, y: 0, width: origVP.width, height: origVP.height });
                 }
                 const bytes = await newPdf.save({ useObjectStreams: true });
-                const info = `<div class="compress-stats">
-                    <div class="stat-row"><span>Original:</span> <strong>${formatFileSize(file.size)}</strong></div>
-                    <div class="stat-row stat-good"><span>Grayscale B&W:</span> <strong>${formatFileSize(bytes.length)}</strong></div>
-                </div>`;
+                const info = document.createElement('div');
+                info.className = 'compress-stats';
+                [
+                    ['Original:', formatFileSize(file.size), ''],
+                    ['Grayscale B&W:', formatFileSize(bytes.length), 'stat-good']
+                ].forEach(([lbl, val, cls]) => {
+                    const row = document.createElement('div');
+                    row.className = 'stat-row' + (cls ? ' ' + cls : '');
+                    const sp = document.createElement('span'); sp.textContent = lbl;
+                    const st = document.createElement('strong'); st.textContent = val;
+                    row.appendChild(sp); row.appendChild(document.createTextNode(' ')); row.appendChild(st);
+                    info.appendChild(row);
+                });
                 showSuccess(new Blob([bytes], { type: 'application/pdf' }), 'bw_' + file.name, info);
             } catch (e) {
                 console.error(e); hideProgress();

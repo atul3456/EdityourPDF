@@ -1116,7 +1116,12 @@ function showSuccess(b, n, extraInfo) {
     const renameInp = document.getElementById('success-rename-input');
     if (renameInp) renameInp.value = n;
     const sizeInfo = document.getElementById('success-size-info');
-    if (sizeInfo && extraInfo) { sizeInfo.innerHTML = extraInfo; sizeInfo.style.display = 'block'; }
+    if (sizeInfo && extraInfo) {
+        sizeInfo.textContent = '';
+        if (extraInfo instanceof Node) sizeInfo.appendChild(extraInfo);
+        else sizeInfo.textContent = String(extraInfo);
+        sizeInfo.style.display = 'block';
+    }
     else if (sizeInfo) { sizeInfo.style.display = 'none'; }
     const nextRow = document.getElementById('next-action-row');
     if (nextRow) {
@@ -1135,7 +1140,9 @@ function showToast(message, type = 'info') {
     if (!container) { container = document.createElement('div'); container.id = 'toast-container'; document.body.appendChild(container); }
     const toast = document.createElement('div'); toast.className = `toast toast-${type}`;
     const icons = { info: 'fa-circle-info', success: 'fa-circle-check', warning: 'fa-triangle-exclamation', error: 'fa-circle-xmark' };
-    toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${message}</span>`;
+    const icon = document.createElement('i'); icon.className = `fa-solid ${icons[type] || icons.info}`;
+    const span = document.createElement('span'); span.textContent = String(message ?? '');
+    toast.appendChild(icon); toast.appendChild(span);
     container.appendChild(toast);
     requestAnimationFrame(() => toast.classList.add('show'));
     setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 400); }, 4000);
@@ -1438,11 +1445,18 @@ document.addEventListener('DOMContentLoaded', () => {
         try { items = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); } catch (e) {}
         if (!items.length) { recentBar.classList.add('hidden'); return; }
         recentBar.classList.remove('hidden');
-        recentBar.innerHTML = '<span>Recent:</span>' + items.map(it =>
-            `<button type="button" class="chip-action-btn" data-recent-card="${it.id}">${it.label}</button>`
-        ).join('');
-        recentBar.querySelectorAll('[data-recent-card]').forEach(btn => {
-            btn.addEventListener('click', () => document.getElementById(btn.dataset.recentCard)?.click());
+        recentBar.innerHTML = '';
+        const lbl = document.createElement('span');
+        lbl.textContent = 'Recent:';
+        recentBar.appendChild(lbl);
+        items.forEach(it => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'chip-action-btn';
+            btn.dataset.recentCard = it.id;
+            btn.textContent = it.label;
+            btn.addEventListener('click', () => document.getElementById(it.id)?.click());
+            recentBar.appendChild(btn);
         });
     }
     toolCards.forEach(card => {
