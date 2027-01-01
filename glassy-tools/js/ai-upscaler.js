@@ -162,16 +162,16 @@
         await new Promise(r => setTimeout(r, 30));
 
         try {
-            // Safe dimension cap so even huge phone photos never crash memory
-            const MAX_OUT = 3840;
+            // NEVER shrink below original resolution!
             const origW = srcImg.naturalWidth || srcImg.width;
             const origH = srcImg.naturalHeight || srcImg.height;
+            const MAX_OUT = Math.max(origW, origH, 5000);
             let tw = origW * scale;
             let th = origH * scale;
             if (Math.max(tw, th) > MAX_OUT) {
                 const ratio = MAX_OUT / Math.max(tw, th);
-                tw = Math.round(tw * ratio);
-                th = Math.round(th * ratio);
+                tw = Math.max(origW, Math.round(tw * ratio));
+                th = Math.max(origH, Math.round(th * ratio));
             }
 
             const outCanvas = progressiveUpscale(srcImg, tw, th);
@@ -201,12 +201,14 @@
             if (afterImg) afterImg.src = resultDataUrl;
 
             // Reset split slider to 50%
-            const slider = document.getElementById('ai-up-compare-range');
-            if (slider) { slider.value = 50; updateCompareSplit(50); }
+            updateCompareSplit(50);
 
             document.getElementById('ai-up-result')?.classList.remove('hidden');
-            setStatus(`Done! ${origW}×${origH} → ${tw}×${th}px (100% local, zero upload).`);
-            if (typeof imgShowToast === 'function') imgShowToast(`Enhanced to ${tw}×${th}px!`);
+            const statusNote = tw === origW && th === origH
+                ? `Done! Enhanced at full original resolution (${origW}×${origH}px — zero pixel loss!).`
+                : `Done! ${origW}×${origH} → ${tw}×${th}px (100% local, zero upload).`;
+            setStatus(statusNote);
+            if (typeof imgShowToast === 'function') imgShowToast(`Enhanced (${tw}×${th}px)!`);
         } catch (err) {
             console.error(err);
             setStatus('Enhancement failed: ' + err.message);
@@ -227,7 +229,30 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('img-card-ai-upscale')?.addEventListener('click', () => openSection('img-ai-upscale-section'));
-        document.getElementById('ai-up-compare-range')?.addEventListener('input', (e) => updateCompareSplit(e.target.value));
+
+        // Rock-solid pointer-based Before/After slider (works on ALL mice, trackpads & phones!)
+        const compareBox = document.getElementById('ai-up-compare');
+        if (compareBox) {
+            let dragging = false;
+            const moveSplit = (clientX) => {
+                const rect = compareBox.getBoundingClientRect();
+                if (!rect.width) return;
+                const pct = ((clientX - rect.left) / rect.width) * 100;
+                updateCompareSplit(pct);
+            };
+            compareBox.addEventListener('pointerdown', (e) => {
+                dragging = true;
+                try { compareBox.setPointerCapture(e.pointerId); } catch (_) {}
+                moveSplit(e.clientX);
+            });
+            compareBox.addEventListener('pointermove', (e) => {
+                if (!dragging) return;
+                moveSplit(e.clientX);
+            });
+            const stopDrag = () => { dragging = false; };
+            compareBox.addEventListener('pointerup', stopDrag);
+            compareBox.addEventListener('pointercancel', stopDrag);
+        }
 
         const sharpEl = document.getElementById('ai-up-sharp');
         sharpEl?.addEventListener('input', () => {

@@ -74,7 +74,7 @@
     <!-- Markdown Parser -->
     <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script defer src="../js/config.js"></script>
-    <link rel="stylesheet" href="../css/style.css?v=29">
+    <link rel="stylesheet" href="../css/style.css?v=30">
     <link rel="icon" type="image/png" sizes="48x48" href="../assets/images/favicon-48.png">
     <link rel="icon" type="image/png" sizes="96x96" href="../assets/images/favicon-96.png">
     <link rel="icon" type="image/png" sizes="192x192" href="../assets/images/favicon-192.png">
@@ -995,6 +995,7 @@
                         <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center;">
                             <label style="color:#fff;font-size:0.88rem;">Scale:
                                 <select id="ai-up-scale" class="glass-select" style="width:auto;margin-left:6px;">
+                                    <option value="1">1× Enhance Only (Original Resolution)</option>
                                     <option value="2" selected>2× HD Upscale (Recommended)</option>
                                     <option value="4">4× Ultra Upscale</option>
                                 </select>
@@ -1028,7 +1029,6 @@
                             <div id="ai-up-divider" class="ba-divider">
                                 <span class="ba-handle"><i class="fa-solid fa-left-right"></i></span>
                             </div>
-                            <input type="range" id="ai-up-compare-range" class="ba-range" min="0" max="100" value="50" aria-label="Before and After slider">
                         </div>
                         <button type="button" id="btn-download-ai-up" class="glass-btn primary" style="width:100%;margin-top:14px;">
                             <i class="fa-solid fa-download"></i> Download Enhanced PNG
@@ -1058,7 +1058,7 @@
     <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
     <script src="../js/image-tools.js?v=4"></script>
     <script src="../js/extra-image-tools.js?v=1"></script>
-    <script src="../js/ai-upscaler.js?v=5"></script>
+    <script src="../js/ai-upscaler.js?v=6"></script>
     <script>
         document.getElementById('img-tool-search')?.addEventListener('input', (e) => {
             const q = e.target.value.trim().toLowerCase();
