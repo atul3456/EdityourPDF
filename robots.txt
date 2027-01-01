@@ -1,5 +1,5 @@
 # EdityourPDF Robots.txt Root
-# https://atul3456.github.io/EdityourPDF/
+# https://edityourpdf-free.web.app/
 
 User-agent: *
 Allow: /
@@ -22,4 +22,4 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: https://atul3456.github.io/EdityourPDF/glassy-tools/sitemap.xml
+Sitemap: https://edityourpdf-free.web.app/sitemap.xml

@@ -1,5 +1,5 @@
 # EdityourPDF Robots.txt
-# https://atul3456.github.io/EdityourPDF/glassy-tools/
+# https://edityourpdf-free.web.app/
 
 User-agent: *
 Allow: /
@@ -27,6 +27,6 @@ User-agent: ByteSpider
 Allow: /
 
 # Sitemap and LLM context files
-Sitemap: https://atul3456.github.io/EdityourPDF/glassy-tools/sitemap.xml
+Sitemap: https://edityourpdf-free.web.app/sitemap.xml
 # LLM standard discovery specification file
 # See: https://llmstxt.org

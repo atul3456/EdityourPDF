@@ -2,7 +2,7 @@
 
 A fast, **100% browser-based** PDF & Image editing suite with a Glassogradiant UI. Your files never leave your device — zero server uploads.
 
-🌐 **Live Site:** https://atul3456.github.io/EdityourPDF/glassy-tools/
+🌐 **Live Site:** https://edityourpdf-free.web.app/
 
 ---
 
