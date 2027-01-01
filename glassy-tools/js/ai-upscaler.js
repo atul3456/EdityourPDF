@@ -162,6 +162,39 @@
         await new Promise(r => setTimeout(r, 30));
 
         try {
+            // If a live Real-ESRGAN + GFPGAN Hugging Face Space URL is configured, use REAL AI restoration!
+            const aiEndpoint = (typeof CONFIG !== 'undefined' && CONFIG.AI_ENHANCE_API_URL)
+                ? CONFIG.AI_ENHANCE_API_URL.trim().replace(/\/$/, '')
+                : '';
+
+            if (aiEndpoint && srcFile) {
+                setStatus('Sending to Real-ESRGAN + GFPGAN AI server (restoring hair & skin texture)...');
+                if (progBar) progBar.style.width = '35%';
+                const form = new FormData();
+                form.append('file', srcFile);
+                form.append('scale', String(scale === 1 ? 2 : scale));
+                form.append('face_enhance', 'true');
+                const res = await fetch(`${aiEndpoint}/enhance`, { method: 'POST', body: form });
+                if (!res.ok) throw new Error(`AI Server returned HTTP ${res.status}`);
+                const blob = await res.blob();
+                resultDataUrl = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = reject;
+                    reader.readAsDataURL(blob);
+                });
+                if (progBar) progBar.style.width = '100%';
+                const beforeImg = document.getElementById('ai-up-before');
+                const afterImg = document.getElementById('ai-up-after');
+                if (beforeImg) beforeImg.src = srcImg.toDataURL('image/jpeg', 0.92);
+                if (afterImg) afterImg.src = resultDataUrl;
+                updateCompareSplit(50);
+                document.getElementById('ai-up-result')?.classList.remove('hidden');
+                setStatus(`Done! Real AI face, hair & skin texture restored (${formatBytes(blob.size)}).`);
+                if (typeof imgShowToast === 'function') imgShowToast('Real AI enhancement complete!');
+                return;
+            }
+
             // NEVER shrink below original resolution!
             const origW = srcImg.naturalWidth || srcImg.width;
             const origH = srcImg.naturalHeight || srcImg.height;

@@ -8,6 +8,10 @@ const CONFIG = {
 
     // ── Google Sheet Feedback Web App URL (optional — free & unlimited!) ──
     // Paste your https://script.google.com/macros/s/.../exec URL here
-    FEEDBACK_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwefI-kTcC9Rtc2XDcoi_AZgsw7wqMOdG19BHcXFRVaqlHrReXHwYhZK_v1d76Igdql/exec"
+    FEEDBACK_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwefI-kTcC9Rtc2XDcoi_AZgsw7wqMOdG19BHcXFRVaqlHrReXHwYhZK_v1d76Igdql/exec",
+
+    // ── Hugging Face Space AI Enhancer URL (Real-ESRGAN + GFPGAN) ──
+    // Deploy /hf-upscaler-backend to a free HF Docker Space & paste its https://...hf.space URL here
+    AI_ENHANCE_API_URL: ""
 };
 
