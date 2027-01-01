@@ -168,14 +168,27 @@
                 : '';
 
             if (aiEndpoint && srcFile) {
-                setStatus('Sending to Real-ESRGAN + GFPGAN AI server (restoring hair & skin texture)...');
-                if (progBar) progBar.style.width = '35%';
-                const form = new FormData();
-                form.append('file', srcFile);
-                form.append('scale', String(scale === 1 ? 2 : scale));
-                form.append('face_enhance', 'true');
-                const res = await fetch(`${aiEndpoint}/enhance`, { method: 'POST', body: form });
-                if (!res.ok) throw new Error(`AI Server returned HTTP ${res.status}`);
+                setStatus('Connecting to Real-ESRGAN + GFPGAN AI server (restoring hair & skin texture)...');
+                if (progBar) progBar.style.width = '30%';
+
+                // Official Gradio Client works directly with ANY free Hugging Face Gradio Space!
+                const { Client } = await import('https://cdn.jsdelivr.net/npm/@gradio/client@latest/dist/index.min.js');
+                const client = await Client.connect(aiEndpoint);
+                if (progBar) progBar.style.width = '50%';
+                setStatus('AI is restoring face, hair & skin texture (may take 15–45s on free CPU)...');
+
+                const result = await client.predict('/enhance', {
+                    image: srcFile,
+                    scale: scale === 1 ? 2 : scale,
+                    face_enhance: true
+                });
+
+                const outItem = result && result.data && result.data[0];
+                const outUrl = typeof outItem === 'string' ? outItem : (outItem && outItem.url);
+                if (!outUrl) throw new Error('AI server returned an empty image.');
+
+                const res = await fetch(outUrl);
+                if (!res.ok) throw new Error(`Failed to download AI result (HTTP ${res.status})`);
                 const blob = await res.blob();
                 resultDataUrl = await new Promise((resolve, reject) => {
                     const reader = new FileReader();
