@@ -11,7 +11,7 @@ const CONFIG = {
     FEEDBACK_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwefI-kTcC9Rtc2XDcoi_AZgsw7wqMOdG19BHcXFRVaqlHrReXHwYhZK_v1d76Igdql/exec",
 
     // ── Hugging Face Space AI Enhancer URL (Real-ESRGAN + GFPGAN) ──
-    // Deploy /hf-upscaler-backend to a free HF Docker Space & paste its https://...hf.space URL here
-    AI_ENHANCE_API_URL: ""
+    // Deploy /hf-upscaler-backend to a free HF Gradio Space & paste its https://...hf.space URL here
+    AI_ENHANCE_API_URL: "https://atul1456-edityourpdf-enhancer.hf.space"
 };
 
