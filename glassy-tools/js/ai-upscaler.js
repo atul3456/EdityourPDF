@@ -167,65 +167,79 @@
                 ? CONFIG.AI_ENHANCE_API_URL.trim().replace(/\/$/, '')
                 : '';
 
+            let fallbackNote = '';
             if (aiEndpoint && srcFile) {
-                setStatus('Preparing optimized image for AI server...');
-                if (progBar) progBar.style.width = '20%';
+                try {
+                    setStatus('Preparing optimized image for AI server...');
+                    if (progBar) progBar.style.width = '20%';
 
-                // Pre-scale huge phone photos to max 1600px JPEG before upload (matches server cap, 20x faster upload!)
-                const ow = srcImg.naturalWidth || srcImg.width;
-                const oh = srcImg.naturalHeight || srcImg.height;
-                const maxUpload = 1600;
-                let uploadBlob = srcFile;
-                if (Math.max(ow, oh) > maxUpload || srcFile.size > 1.5 * 1024 * 1024) {
-                    const r = Math.min(1, maxUpload / Math.max(ow, oh));
-                    const upCanvas = document.createElement('canvas');
-                    upCanvas.width = Math.round(ow * r);
-                    upCanvas.height = Math.round(oh * r);
-                    const uCtx = upCanvas.getContext('2d');
-                    uCtx.imageSmoothingEnabled = true;
-                    uCtx.imageSmoothingQuality = 'high';
-                    uCtx.drawImage(srcImg, 0, 0, upCanvas.width, upCanvas.height);
-                    uploadBlob = await new Promise((resolve) => upCanvas.toBlob(resolve, 'image/jpeg', 0.92));
+                    // Pre-scale huge phone photos to max 1600px JPEG before upload (matches server cap, 20x faster upload!)
+                    const ow = srcImg.naturalWidth || srcImg.width;
+                    const oh = srcImg.naturalHeight || srcImg.height;
+                    const maxUpload = 1600;
+                    let uploadBlob = srcFile;
+                    if (Math.max(ow, oh) > maxUpload || srcFile.size > 1.5 * 1024 * 1024) {
+                        const r = Math.min(1, maxUpload / Math.max(ow, oh));
+                        const upCanvas = document.createElement('canvas');
+                        upCanvas.width = Math.round(ow * r);
+                        upCanvas.height = Math.round(oh * r);
+                        const uCtx = upCanvas.getContext('2d');
+                        uCtx.imageSmoothingEnabled = true;
+                        uCtx.imageSmoothingQuality = 'high';
+                        uCtx.drawImage(srcImg, 0, 0, upCanvas.width, upCanvas.height);
+                        uploadBlob = await new Promise((resolve) => upCanvas.toBlob(resolve, 'image/jpeg', 0.92));
+                    }
+
+                    setStatus('Connecting to Real-ESRGAN + GFPGAN AI server (restoring hair & skin texture)...');
+                    if (progBar) progBar.style.width = '35%';
+
+                    // Official Gradio Client works directly with ANY free Hugging Face Gradio Space!
+                    const { Client } = await import('https://cdn.jsdelivr.net/npm/@gradio/client@latest/dist/index.min.js');
+                    const client = await Client.connect(aiEndpoint);
+                    if (progBar) progBar.style.width = '55%';
+                    setStatus('AI is restoring face, hair & skin texture (first run takes ~30–60s)...');
+
+                    // Timeout safeguard so users are never stuck if the free GPU queue hangs
+                    const timeoutMs = 90000;
+                    const result = await Promise.race([
+                        client.predict('/enhance', {
+                            image: uploadBlob,
+                            scale: scale === 1 ? 2 : scale,
+                            face_enhance: true
+                        }),
+                        new Promise((_, reject) => setTimeout(() => reject(new Error('AI server timeout (90s)')), timeoutMs))
+                    ]);
+
+                    const outItem = result && result.data && result.data[0];
+                    const outUrl = typeof outItem === 'string' ? outItem : (outItem && outItem.url);
+                    if (!outUrl) throw new Error('AI server returned an empty image.');
+
+                    const res = await fetch(outUrl);
+                    if (!res.ok) throw new Error(`Failed to download AI result (HTTP ${res.status})`);
+                    const blob = await res.blob();
+                    resultDataUrl = await new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = () => resolve(reader.result);
+                        reader.onerror = reject;
+                        reader.readAsDataURL(blob);
+                    });
+                    if (progBar) progBar.style.width = '100%';
+                    const beforeImg = document.getElementById('ai-up-before');
+                    const afterImg = document.getElementById('ai-up-after');
+                    if (beforeImg) beforeImg.src = srcImg.toDataURL('image/jpeg', 0.92);
+                    if (afterImg) afterImg.src = resultDataUrl;
+                    updateCompareSplit(50);
+                    document.getElementById('ai-up-result')?.classList.remove('hidden');
+                    setStatus(`Done! Real AI face, hair & skin texture restored (${formatBytes(blob.size)}).`);
+                    if (typeof imgShowToast === 'function') imgShowToast('Real AI enhancement complete!');
+                    return;
+                } catch (aiErr) {
+                    console.warn('HF AI server unavailable, falling back to local enhancer:', aiErr);
+                    fallbackNote = ' (AI server busy/unavailable — used fast local enhancer)';
+                    setStatus('AI server busy or limit reached — switching to fast local enhancer...');
+                    if (typeof imgShowToast === 'function') imgShowToast('AI server busy — using fast local enhancer', 'info');
+                    await new Promise(r => setTimeout(r, 200));
                 }
-
-                setStatus('Connecting to Real-ESRGAN + GFPGAN AI server (restoring hair & skin texture)...');
-                if (progBar) progBar.style.width = '35%';
-
-                // Official Gradio Client works directly with ANY free Hugging Face Gradio Space!
-                const { Client } = await import('https://cdn.jsdelivr.net/npm/@gradio/client@latest/dist/index.min.js');
-                const client = await Client.connect(aiEndpoint);
-                if (progBar) progBar.style.width = '55%';
-                setStatus('AI is restoring face, hair & skin texture (first run takes ~30–60s)...');
-
-                const result = await client.predict('/enhance', {
-                    image: uploadBlob,
-                    scale: scale === 1 ? 2 : scale,
-                    face_enhance: true
-                });
-
-                const outItem = result && result.data && result.data[0];
-                const outUrl = typeof outItem === 'string' ? outItem : (outItem && outItem.url);
-                if (!outUrl) throw new Error('AI server returned an empty image.');
-
-                const res = await fetch(outUrl);
-                if (!res.ok) throw new Error(`Failed to download AI result (HTTP ${res.status})`);
-                const blob = await res.blob();
-                resultDataUrl = await new Promise((resolve, reject) => {
-                    const reader = new FileReader();
-                    reader.onload = () => resolve(reader.result);
-                    reader.onerror = reject;
-                    reader.readAsDataURL(blob);
-                });
-                if (progBar) progBar.style.width = '100%';
-                const beforeImg = document.getElementById('ai-up-before');
-                const afterImg = document.getElementById('ai-up-after');
-                if (beforeImg) beforeImg.src = srcImg.toDataURL('image/jpeg', 0.92);
-                if (afterImg) afterImg.src = resultDataUrl;
-                updateCompareSplit(50);
-                document.getElementById('ai-up-result')?.classList.remove('hidden');
-                setStatus(`Done! Real AI face, hair & skin texture restored (${formatBytes(blob.size)}).`);
-                if (typeof imgShowToast === 'function') imgShowToast('Real AI enhancement complete!');
-                return;
             }
 
             // NEVER shrink below original resolution!
@@ -271,8 +285,8 @@
 
             document.getElementById('ai-up-result')?.classList.remove('hidden');
             const statusNote = tw === origW && th === origH
-                ? `Done! Enhanced at full original resolution (${origW}×${origH}px — zero pixel loss!).`
-                : `Done! ${origW}×${origH} → ${tw}×${th}px (100% local, zero upload).`;
+                ? `Done! Enhanced at full original resolution (${origW}×${origH}px — zero pixel loss!).${fallbackNote}`
+                : `Done! ${origW}×${origH} → ${tw}×${th}px (100% local, zero upload).${fallbackNote}`;
             setStatus(statusNote);
             if (typeof imgShowToast === 'function') imgShowToast(`Enhanced (${tw}×${th}px)!`);
         } catch (err) {
