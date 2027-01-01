@@ -1,29 +1,28 @@
 import os
-import pathlib
+import sys
 import urllib.request
 import cv2
 import numpy as np
 import torch
+import torchvision.transforms.functional as _tv_func
 import gradio as gr
 from PIL import Image
 
-# Patch basicsr compatibility with torchvision >= 0.17
+# Fix basicsr 1.4.2 incompatibility with torchvision >= 0.17
+# (functional_tensor was renamed to functional)
+sys.modules.setdefault("torchvision.transforms.functional_tensor", _tv_func)
+
+# Optional ZeroGPU support (pre-installed on HF ZeroGPU Spaces)
 try:
-    import basicsr
-    deg_path = pathlib.Path(basicsr.__file__).parent / "data" / "degradations.py"
-    txt = deg_path.read_text()
-    old_imp = "from torchvision.transforms.functional_tensors import rgb_to_grayscale"
-    if old_imp in txt:
-        deg_path.write_text(txt.replace(old_imp, "from torchvision.transforms.functional import rgb_to_grayscale"))
-except Exception as e:
-    print("basicsr patch skipped:", e)
+    import spaces
+    gpu_decorator = spaces.GPU(duration=120)
+except Exception:
+    def gpu_decorator(fn):
+        return fn
 
 from basicsr.archs.rrdbnet_arch import RRDBNet
 from realesrgan import RealESRGANer
 from gfpgan import GFPGANer
-
-DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
-USE_HALF = DEVICE == "cuda"
 
 WEIGHT_DIR = os.path.join(os.path.dirname(__file__), "weights")
 os.makedirs(WEIGHT_DIR, exist_ok=True)
@@ -46,12 +45,15 @@ def ensure_weights():
 
 _upsampler = None
 _face_enhancer = None
+_loaded_device = None
 
 
 def get_models():
-    global _upsampler, _face_enhancer
+    global _upsampler, _face_enhancer, _loaded_device
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    use_half = device == "cuda"
     ensure_weights()
-    if _upsampler is None:
+    if _upsampler is None or _loaded_device != device:
         model = RRDBNet(
             num_in_ch=3, num_out_ch=3, num_feat=64,
             num_block=23, num_grow_ch=32, scale=4,
@@ -63,35 +65,37 @@ def get_models():
             tile=400,
             tile_pad=10,
             pre_pad=0,
-            half=USE_HALF,
-            device=DEVICE,
+            half=use_half,
+            device=device,
         )
-    if _face_enhancer is None:
         _face_enhancer = GFPGANer(
             model_path=GFPGAN_PATH,
             upscale=2,
             arch="clean",
             channel_multiplier=2,
             bg_upsampler=_upsampler,
-            device=DEVICE,
+            device=device,
         )
-    return _upsampler, _face_enhancer
+        _loaded_device = device
+    return _upsampler, _face_enhancer, device
 
 
+@gpu_decorator
 def enhance(image: Image.Image, scale: int = 2, face_enhance: bool = True) -> Image.Image:
     if image is None:
         raise gr.Error("Please upload an image.")
     scale = int(scale) if int(scale) in (2, 4) else 2
     img_bgr = cv2.cvtColor(np.array(image.convert("RGB")), cv2.COLOR_RGB2BGR)
 
-    # Safe input cap so CPU free tier stays fast & never times out
-    max_input = 1600 if DEVICE == "cuda" else 1024
+    upsampler, face_enhancer, device = get_models()
+
+    # Safe input cap so processing stays fast & never times out
+    max_input = 1600 if device == "cuda" else 1024
     h, w = img_bgr.shape[:2]
     if max(h, w) > max_input:
         ratio = max_input / max(h, w)
         img_bgr = cv2.resize(img_bgr, (int(w * ratio), int(h * ratio)), interpolation=cv2.INTER_AREA)
 
-    upsampler, face_enhancer = get_models()
     if face_enhance:
         face_enhancer.upscale = scale
         _, _, output_bgr = face_enhancer.enhance(
