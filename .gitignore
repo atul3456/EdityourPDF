@@ -1,10 +1,37 @@
+# Environments & Secrets (never commit!)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.secret
+credentials.json
+service-account*.json
+
+# Python / ML Weights & Caches
 venv/
-node_modules/
 __pycache__/
 *.pyc
+*.pyo
+hf-upscaler-backend/weights/
+*.pth
+*.pt
+*.safetensors
+*.onnx
+
+# Node / Builds / Mobile
+node_modules/
 *.apk
-.env
+*.aab
+*.keystore
+*.jks
 uploads/
+
+# Logs & OS / Editor files
 *.log
 .DS_Store
 Thumbs.db
+.vscode/
+.idea/
